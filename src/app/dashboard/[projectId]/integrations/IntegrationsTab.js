@@ -50,7 +50,10 @@ function IntegrationItem({ icon, title, badge, children }) {
 export default function IntegrationsTab({ projectId }) {
   const [copied, setCopied] = useState(false);
 
-  const embedCode = `<script\nsrc="https://ragby-backend.onrender.com/static/widget.js"\ndata-project="${projectId}"> </script>`;
+  // widget.js finds the API from its own script URL, so whatever backend
+  // host is configured here is the one merchants' sites will call. Embeds
+  // already pasted with the old onrender.com host keep working.
+  const embedCode = `<script\nsrc="${BACKEND || "https://api.askzavo.com"}/static/widget.js"\ndata-project="${projectId}"> </script>`;
 
   const handleCopy = async () => {
     try {
