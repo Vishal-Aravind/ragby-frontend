@@ -3,8 +3,8 @@ import { Toaster } from "sonner";
 import Script from "next/script";
 
 export const metadata = {
-  title: "zavo",
-  description: "Multi-project RAG SaaS",
+  title: "Askzavo",
+  description: "Take orders and bookings on WhatsApp — without the commission.",
 };
 
 export default function RootLayout({ children }) {

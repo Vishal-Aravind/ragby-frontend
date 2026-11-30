@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || "https://ragby-backend.onrender.com";
+const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || "https://api.askzavo.com";
 
 function getSupabase(req) {
   const response = NextResponse.next();

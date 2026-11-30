@@ -32,7 +32,7 @@ function templateNeeds(t) {
   return {}
 }
 
-const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://ragby-backend.onrender.com'
+const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://api.askzavo.com'
 
 // Template Library lives at its own route now (`/dashboard/[projectId]/templates`)
 // — navigate there directly instead of a passed-in tab-switch callback.
