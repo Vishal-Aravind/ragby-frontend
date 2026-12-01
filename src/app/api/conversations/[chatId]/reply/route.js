@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { proxyToBackend } from "@/lib/backend-proxy";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { requireProjectTab } from "@/lib/supabase-api";
+import { requireProjectTab, canSeeChat } from "@/lib/supabase-api";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -48,18 +48,25 @@ export async function POST(req, { params }) {
   // received the message.
   const { data: chat } = await supabaseAdmin
     .from("chats")
-    .select("project_id, external_id, channel")
+    .select("project_id, external_id, channel, assigned_to")
     .eq("id", chatId)
     .maybeSingle();
   if (!chat || chat.project_id !== project_id) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  // Was minRole "admin", so agents could take over a chat but never answer
+  // it. Anyone on Conversations may reply in a chat they can see (an agent:
+  // their own or unassigned, unless granted all_conversations); the backend
+  // re-checks the same rule.
+  const access = await requireProjectTab(user.id, project_id, { tab: "conversations" });
+  if (!access.ok) return access.response;
+  if (!canSeeChat(access, user.id, chat)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   // Website chat (in a website flow): the reply is saved and the visitor's
   // widget picks it up by polling. The backend re-checks access and that
   // the chat really has a website flow session.
   if (chat.channel === "public") {
-    const access = await requireProjectTab(user.id, project_id, { tab: "conversations", minRole: "admin" });
-    if (!access.ok) return access.response;
     const { data: { session } } = await supabase.auth.getSession();
     return proxyToBackend("/web-flows/reply", {
       token: session?.access_token,
@@ -70,14 +77,6 @@ export async function POST(req, { params }) {
   if (chat.channel !== "whatsapp" || !chat.external_id) {
     return NextResponse.json({ error: "That conversation is not a WhatsApp chat." }, { status: 400 });
   }
-
-  // Was getProjectRole, which passes for ANY role. Sending on the business's
-  // WhatsApp number is an admin action, matching the backend endpoint.
-  const access = await requireProjectTab(user.id, project_id, {
-    tab: "conversations",
-    minRole: "admin",
-  });
-  if (!access.ok) return access.response;
 
   // Get auth token for backend
   const { data: { session } } = await supabase.auth.getSession();
