@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { getProjectRole } from "@/lib/supabase-api";
+import { getProjectAccess, seesAllChats } from "@/lib/supabase-api";
 
 const MAX_CHATS = 300;
 
@@ -45,7 +45,8 @@ export async function GET(req) {
   const project_id = searchParams.get("project_id");
   if (!project_id) return NextResponse.json({ error: "project_id required" }, { status: 400 });
 
-  const role = await getProjectRole(user.id, project_id);
+  const access = await getProjectAccess(user.id, project_id);
+  const role = access.role;
   if (!role) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   let chatsQuery = supabase
@@ -54,7 +55,7 @@ export async function GET(req) {
     .eq("project_id", project_id)
     .in("channel", ["whatsapp", "public"]);
   // Agents see their own chats plus the unassigned queue (see canSeeChat).
-  if (role === "agent") chatsQuery = chatsQuery.or(`assigned_to.is.null,assigned_to.eq.${user.id}`);
+  if (!seesAllChats(access)) chatsQuery = chatsQuery.or(`assigned_to.is.null,assigned_to.eq.${user.id}`);
   const { data: chats } = await chatsQuery
     .order("created_at", { ascending: false })
     .limit(MAX_CHATS);

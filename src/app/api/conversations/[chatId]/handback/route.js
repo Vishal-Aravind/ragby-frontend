@@ -53,7 +53,7 @@ export async function POST(req, { params }) {
     .select("project_id, external_id, channel, assigned_to")
     .eq("id", chatId)
     .maybeSingle();
-  if (!chat || chat.project_id !== project_id || !canSeeChat(access.role, user.id, chat)) {
+  if (!chat || chat.project_id !== project_id || !canSeeChat(access, user.id, chat)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

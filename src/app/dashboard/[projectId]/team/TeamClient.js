@@ -233,11 +233,16 @@ export default function TeamClient({ projectId, initialData }) {
                       {m.status === 'pending' && (
                         <p className="text-xs text-amber-600 flex items-center gap-1"><Clock size={10} /> Pending</p>
                       )}
-                      {m.role === 'agent' && (m.permissions || []).length > 0 && (
-                        <p className="text-xs text-indigo-600 truncate">
-                          +{m.permissions.length} extra tab{m.permissions.length === 1 ? '' : 's'}
-                        </p>
-                      )}
+                      {m.role === 'agent' && (() => {
+                        const tabs = (m.permissions || []).filter(p => p in PERMISSION_LABELS).length
+                        const allChats = (m.permissions || []).includes('all_conversations')
+                        if (!tabs && !allChats) return null
+                        return (
+                          <p className="text-xs text-indigo-600 truncate">
+                            {[tabs && `+${tabs} extra tab${tabs === 1 ? '' : 's'}`, allChats && 'all conversations'].filter(Boolean).join(' · ')}
+                          </p>
+                        )
+                      })()}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -294,6 +299,16 @@ export default function TeamClient({ projectId, initialData }) {
                         </label>
                       ))}
                     </div>
+                    <label className="flex items-center gap-1.5 text-xs mt-3">
+                      <input
+                        type="checkbox"
+                        checked={(m.permissions || []).includes('all_conversations')}
+                        disabled={savingPermissionsFor === m.id}
+                        onChange={() => handlePermissionToggle(m, 'all_conversations')}
+                        className="accent-indigo-600"
+                      />
+                      See all conversations (otherwise only their own and unassigned)
+                    </label>
                   </div>
                 )}
               </div>

@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { getProjectRole, canSeeChat } from "@/lib/supabase-api";
+import { getProjectRole, getProjectAccess, canSeeChat } from "@/lib/supabase-api";
 import { dbError } from "@/lib/api-error";
 
 const supabaseAdmin = createClient(
@@ -41,9 +41,10 @@ export async function POST(req, { params }) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const role = await getProjectRole(user.id, project_id);
+  const access = await getProjectAccess(user.id, project_id);
+  const role = access.role;
   if (!role) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  if (!canSeeChat(role, user.id, chat)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!canSeeChat(access, user.id, chat)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   // Assignee must actually have access to this project too (owner, or an active member).
   if (assigned_to) {

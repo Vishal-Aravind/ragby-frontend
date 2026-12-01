@@ -122,9 +122,19 @@ export async function requireProjectTab(userId, projectId, { tab, minRole } = {}
 
   return { ok: true, role, permissions };
 }
-// Agents work only their own conversations plus the unassigned queue;
-// owner/admin see every chat. `chat` must include assigned_to.
-export function canSeeChat(role, userId, chat) {
-  if (!role || !chat) return false;
-  return role !== "agent" || !chat.assigned_to || chat.assigned_to === userId;
+// Granted per agent on the Team tab; not a tab of its own.
+export const ALL_CONVERSATIONS_PERMISSION = "all_conversations";
+
+// Agents work only their own conversations plus the unassigned queue,
+// unless granted all_conversations; owner/admin see every chat.
+// `access` is { role, permissions }; `chat` must include assigned_to.
+export function seesAllChats(access) {
+  const { role, permissions } = access || {};
+  if (!role) return false;
+  return role !== "agent" || (permissions || []).includes(ALL_CONVERSATIONS_PERMISSION);
+}
+
+export function canSeeChat(access, userId, chat) {
+  if (!access?.role || !chat) return false;
+  return seesAllChats(access) || !chat.assigned_to || chat.assigned_to === userId;
 }

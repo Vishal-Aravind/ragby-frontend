@@ -18,6 +18,7 @@ const BACKEND = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL;
 const GRANTABLE_PERMISSIONS = [
   "documents", "integrations", "flows", "analytics",
   "campaigns", "templates", "shop", "appointments", "events",
+  "all_conversations", // not a tab: see canSeeChat in lib/supabase-api.js
 ];
 
 // Changing roles and removing teammates were the only team writes with no
