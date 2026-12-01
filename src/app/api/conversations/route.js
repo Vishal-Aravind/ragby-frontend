@@ -48,11 +48,14 @@ export async function GET(req) {
   const role = await getProjectRole(user.id, project_id);
   if (!role) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const { data: chats } = await supabase
+  let chatsQuery = supabase
     .from("chats")
     .select("id, external_id, channel, title, created_at, assigned_to, human_mode, visitor_id, lead_id")
     .eq("project_id", project_id)
-    .in("channel", ["whatsapp", "public"])
+    .in("channel", ["whatsapp", "public"]);
+  // Agents see their own chats plus the unassigned queue (see canSeeChat).
+  if (role === "agent") chatsQuery = chatsQuery.or(`assigned_to.is.null,assigned_to.eq.${user.id}`);
+  const { data: chats } = await chatsQuery
     .order("created_at", { ascending: false })
     .limit(MAX_CHATS);
 

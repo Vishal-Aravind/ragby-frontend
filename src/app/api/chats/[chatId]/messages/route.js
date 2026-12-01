@@ -1,7 +1,7 @@
 //app\api\chats\[chatId]\messages\route.js
 
 import { NextResponse } from "next/server";
-import { getSupabase, getProjectRole } from "@/lib/supabase-api";
+import { getSupabase, getProjectRole, canSeeChat } from "@/lib/supabase-api";
 
 export async function GET(req, { params }) {
   const { supabase } = getSupabase(req);
@@ -14,10 +14,11 @@ export async function GET(req, { params }) {
 
   // FIX: previously any logged-in user could read any project's chat
   // transcript by guessing/incrementing a chatId.
-  const { data: chat } = await supabase.from("chats").select("project_id").eq("id", chatId).maybeSingle();
+  const { data: chat } = await supabase.from("chats").select("project_id, assigned_to").eq("id", chatId).maybeSingle();
   if (!chat) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const role = await getProjectRole(user.id, chat.project_id);
   if (!role) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!canSeeChat(role, user.id, chat)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const { data, error } = await supabase
     .from("chat_messages")

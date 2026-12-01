@@ -122,3 +122,9 @@ export async function requireProjectTab(userId, projectId, { tab, minRole } = {}
 
   return { ok: true, role, permissions };
 }
+// Agents work only their own conversations plus the unassigned queue;
+// owner/admin see every chat. `chat` must include assigned_to.
+export function canSeeChat(role, userId, chat) {
+  if (!role || !chat) return false;
+  return role !== "agent" || !chat.assigned_to || chat.assigned_to === userId;
+}

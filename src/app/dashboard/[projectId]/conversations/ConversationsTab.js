@@ -23,7 +23,7 @@ export default function ConversationsTab({ projectId }) {
 
   // ── Team / assignment / notes ────────────────────────────
   const [me, setMe]               = useState(null);
-  const [team, setTeam]           = useState({ owner: null, members: [] });
+  const [people, setPeople]       = useState([]);
   const [filterMode, setFilterMode] = useState("all"); // all | mine | unassigned
   const [assigning, setAssigning] = useState(false);
   const [takingOver, setTakingOver] = useState(false);
@@ -45,17 +45,12 @@ export default function ConversationsTab({ projectId }) {
 
   useEffect(() => {
     if (!projectId) return;
-    fetch(`/api/team?projectId=${projectId}`)
+    fetch(`/api/team/assignees?projectId=${projectId}`)
       .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d) setTeam(d); })
+      .then(d => { if (Array.isArray(d)) setPeople(d); })
       .catch(() => {});
   }, [projectId]);
 
-  // Everyone who could plausibly be assigned a conversation — owner + active members.
-  const people = [
-    ...(team.owner?.id ? [{ id: team.owner.id, label: team.owner.name || team.owner.email || "Owner" }] : []),
-    ...(team.members || []).filter(m => m.user_id).map(m => ({ id: m.user_id, label: m.email })),
-  ];
   const peopleById = Object.fromEntries(people.map(p => [p.id, p.label]));
 
   // ── Fetch all chats ─────────────────────────────────────

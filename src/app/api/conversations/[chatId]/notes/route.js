@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { getProjectRole } from "@/lib/supabase-api";
+import { getProjectRole, canSeeChat } from "@/lib/supabase-api";
 import { dbError } from "@/lib/api-error";
 
 const supabaseAdmin = createClient(
@@ -29,11 +29,12 @@ function getSupabase(req) {
 }
 
 async function checkAccess(user, chatId) {
-  const { data: chat } = await supabaseAdmin.from("chats").select("project_id").eq("id", chatId).maybeSingle();
+  const { data: chat } = await supabaseAdmin.from("chats").select("project_id, assigned_to").eq("id", chatId).maybeSingle();
   if (!chat) return { error: NextResponse.json({ error: "Not found" }, { status: 404 }) };
 
   const role = await getProjectRole(user.id, chat.project_id);
   if (!role) return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  if (!canSeeChat(role, user.id, chat)) return { error: NextResponse.json({ error: "Not found" }, { status: 404 }) };
 
   return { chat };
 }

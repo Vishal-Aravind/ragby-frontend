@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { requireProjectTab } from "@/lib/supabase-api";
+import { requireProjectTab, canSeeChat } from "@/lib/supabase-api";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -62,7 +62,7 @@ export async function POST(req, { params }) {
     .eq("id", chatId)
     .maybeSingle();
 
-  if (!chat || chat.project_id !== project_id) {
+  if (!chat || chat.project_id !== project_id || !canSeeChat(access.role, user.id, chat)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
