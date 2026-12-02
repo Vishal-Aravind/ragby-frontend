@@ -367,7 +367,7 @@ export default function FlowsTab({ projectId }) {
       });
     } catch {
       setSaveStatus("unsaved");
-      setErrorMsg("Could not reach the server. Your changes are still here — try Save again.");
+      setErrorMsg("Could not reach the server. Your changes are still here - try Save again.");
       return;
     }
 
@@ -405,7 +405,7 @@ export default function FlowsTab({ projectId }) {
     } catch {
       loadFailedRef.current = true;
       isLoadingFlow.current = false;
-      setErrorMsg("Could not reach the server. This flow hasn't loaded — don't edit it yet.");
+      setErrorMsg("Could not reach the server. This flow hasn't loaded - don't edit it yet.");
       return;
     }
 

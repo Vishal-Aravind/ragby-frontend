@@ -46,7 +46,7 @@ export default function StepDetails({
       const p = await getCurrentPosition();
       setForm((f) => ({ ...f, coords: p }));
     } catch (e) {
-      setLocErr(e.message === "denied" ? "Location blocked — move the pin on the map" : "Couldn't get your location — move the pin on the map");
+      setLocErr(e.message === "denied" ? "Location blocked - move the pin on the map" : "Couldn't get your location - move the pin on the map");
     }
     setLocBusy(false);
   };

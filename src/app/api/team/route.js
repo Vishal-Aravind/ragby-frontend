@@ -96,7 +96,7 @@ export async function POST(req) {
       body: JSON.stringify({ action: "team_invite" }),
     });
     if (!rateCheck.ok) {
-      return NextResponse.json({ error: "Too many invite attempts — please wait and try again." }, { status: 429 });
+      return NextResponse.json({ error: "Too many invite attempts - please wait and try again." }, { status: 429 });
     }
   } catch {
     console.error("invite rate-limit check unreachable; allowing invite");

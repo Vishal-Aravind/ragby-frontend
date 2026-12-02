@@ -38,7 +38,7 @@ export async function POST(req) {
   const limit = await checkAuthRateLimit(req, "signup", { identifier: email.toLowerCase() });
   if (!limit.allowed) {
     return NextResponse.json(
-      { error: "Too many signup attempts — please wait and try again." },
+      { error: "Too many signup attempts - please wait and try again." },
       { status: 429 }
     );
   }

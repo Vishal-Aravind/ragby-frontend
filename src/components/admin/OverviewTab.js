@@ -40,7 +40,7 @@ export default function OverviewTab() {
       {data.suspendedProjects > 0 && (
         <div className="bg-red-50 border border-red-100 rounded-xl px-4 py-3 flex items-center gap-2 text-sm text-red-700">
           <Ban size={15} />
-          {data.suspendedProjects} tenant{data.suspendedProjects > 1 ? "s" : ""} currently suspended — see Tenants tab.
+          {data.suspendedProjects} tenant{data.suspendedProjects > 1 ? "s" : ""} currently suspended - see Tenants tab.
         </div>
       )}
 

@@ -4,7 +4,7 @@ import Script from "next/script";
 
 export const metadata = {
   title: "Askzavo",
-  description: "Take orders and bookings on WhatsApp — without the commission.",
+  description: "Take orders and bookings on WhatsApp - without the commission.",
 };
 
 export default function RootLayout({ children }) {

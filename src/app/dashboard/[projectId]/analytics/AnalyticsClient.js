@@ -110,7 +110,7 @@ export default function AnalyticsClient({ projectId, initialStats, initialChartD
                 <Target size={16} className="text-teal-500" />
               </div>
               <p className="text-3xl font-bold text-teal-700">
-                {outcomes.conversion_rate == null ? "—" : `${(outcomes.conversion_rate * 100).toFixed(1)}%`}
+                {outcomes.conversion_rate == null ? "-" : `${(outcomes.conversion_rate * 100).toFixed(1)}%`}
               </p>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function AnalyticsClient({ projectId, initialStats, initialChartD
           <p className="text-xs text-muted-foreground mt-2">
             Estimate = (orders + appointments + sign-ups) ÷ conversations in the last {outcomes.window_days} days.
             Orders, bookings, and sign-ups aren't linked to a specific conversation, so this is a rough
-            aggregate — not an exact per-chat funnel.
+            aggregate - not an exact per-chat funnel.
           </p>
         </div>
       )}
@@ -163,7 +163,7 @@ export default function AnalyticsClient({ projectId, initialStats, initialChartD
         <span><strong className="text-foreground">{(stats.bot_messages || 0).toLocaleString()}</strong> bot replies</span>
         <span><strong className="text-foreground">{(stats.handoffs || 0).toLocaleString()}</strong> handoffs*</span>
       </div>
-      <p className="text-[11px] text-muted-foreground -mt-4">*Detected from bot flow triggers/keywords — may undercount handoffs the bot's flow doesn't tag.</p>
+      <p className="text-[11px] text-muted-foreground -mt-4">*Detected from bot flow triggers/keywords - may undercount handoffs the bot's flow doesn't tag.</p>
 
       {/* Messages per day chart */}
       {chartData.length > 0 && (
@@ -228,7 +228,7 @@ export default function AnalyticsClient({ projectId, initialStats, initialChartD
         </div>
 
         <p className="text-xs text-muted-foreground px-4 pt-3">
-          Questions your bot couldn't find an answer for — add an answer to train it, or dismiss if it's not worth documenting.
+          Questions your bot couldn't find an answer for - add an answer to train it, or dismiss if it's not worth documenting.
         </p>
 
         <div className="p-4 space-y-2">
@@ -237,7 +237,7 @@ export default function AnalyticsClient({ projectId, initialStats, initialChartD
           ) : visibleGaps.length === 0 ? (
             <div className="text-center text-sm text-muted-foreground py-6">
               {gapsTab === 'unresolved'
-                ? (gaps.length === 0 ? 'No unanswered questions yet — nice!' : 'Nothing unresolved right now 🎉')
+                ? (gaps.length === 0 ? 'No unanswered questions yet - nice!' : 'Nothing unresolved right now 🎉')
                 : 'Nothing marked resolved yet.'}
             </div>
           ) : (
@@ -280,7 +280,7 @@ export default function AnalyticsClient({ projectId, initialStats, initialChartD
                     <textarea
                       autoFocus
                       rows={3}
-                      placeholder="Type the answer — this gets added to your knowledge base so the bot can answer this next time."
+                      placeholder="Type the answer - this gets added to your knowledge base so the bot can answer this next time."
                       value={answerText}
                       onChange={e => setAnswerText(e.target.value)}
                       className="w-full border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-200 bg-white"

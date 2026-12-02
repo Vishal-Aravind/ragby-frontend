@@ -46,10 +46,10 @@ function truncationMessage(sourceLabel, data) {
   const name = `"${sourceLabel}"`;
   const indexed = data.indexed_count ? data.indexed_count.toLocaleString() : null;
   const base = indexed && data.total_count
-    ? `Only the first ${indexed} of ${data.total_count.toLocaleString()} rows/items in ${name} were indexed — that's the limit.`
+    ? `Only the first ${indexed} of ${data.total_count.toLocaleString()} rows/items in ${name} were indexed - that's the limit.`
     : indexed
-      ? `Only the first ${indexed} rows of ${name} were indexed — that's the limit. The rest were not added.`
-      : `${name} is over the limit — only part of it was indexed.`;
+      ? `Only the first ${indexed} rows of ${name} were indexed - that's the limit. The rest were not added.`
+      : `${name} is over the limit - only part of it was indexed.`;
   const capped = data.capped_tabs?.length
     ? ` Tab(s) not read at all: ${data.capped_tabs.map((t) => `"${t}"`).join(", ")}.`
     : "";
@@ -239,12 +239,12 @@ export default function DocumentsPageClient({ projectId }) {
     // entirely, which is exactly what happened with a 60MB file: it was
     // silently dropped with no visible feedback at all.
     if (rejected.length) {
-      toast.error(`Skipped ${rejected.join(", ")} — only PDF, Word, PowerPoint, Excel and text files are supported.`);
+      toast.error(`Skipped ${rejected.join(", ")} - only PDF, Word, PowerPoint, Excel and text files are supported.`);
     }
     if (tooLarge.length) {
       const limit = Math.min(maxFileMB, MAX_DOCUMENT_MB);
       toast.error(
-        `${tooLarge.join(", ")} ${tooLarge.length > 1 ? "are" : "is"} too large — your plan's limit is ${limit}MB per file.` +
+        `${tooLarge.join(", ")} ${tooLarge.length > 1 ? "are" : "is"} too large - your plan's limit is ${limit}MB per file.` +
         (limit < MAX_DOCUMENT_MB ? " Upgrade your plan to upload larger files." : "")
       );
     }
@@ -391,7 +391,7 @@ export default function DocumentsPageClient({ projectId }) {
     const trimmed = content.trim();
     if (!trimmed) return;
     if (trimmed.length > MAX_TEXT_CHARS) {
-      toast.error(`Notes are limited to ${MAX_TEXT_CHARS.toLocaleString()} characters — for longer content, upload it as a .txt file instead.`);
+      toast.error(`Notes are limited to ${MAX_TEXT_CHARS.toLocaleString()} characters - for longer content, upload it as a .txt file instead.`);
       return;
     }
     const slug = slugifyForFilename(label || "") || "note";
@@ -499,7 +499,7 @@ export default function DocumentsPageClient({ projectId }) {
       // just-uploaded file always carries the id the upload route
       // returns, but a request to /api/files/undefined is a 404 that
       // looks like a real failure with no useful message otherwise.
-      toast.error("Couldn't delete that document — please refresh and try again.");
+      toast.error("Couldn't delete that document - please refresh and try again.");
       setFileToDelete(null);
       setDeleteDialogOpen(false);
       return;

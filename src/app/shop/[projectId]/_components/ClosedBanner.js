@@ -27,7 +27,7 @@ export default function ClosedBanner({ status }) {
       {paused ? <PauseCircle size={16} className="shrink-0" /> : <Clock size={16} className="shrink-0" />}
       <span className="flex-1">
         {text}
-        <span className="block text-xs font-normal opacity-80">You can browse the menu — ordering opens when we do.</span>
+        <span className="block text-xs font-normal opacity-80">You can browse the menu - ordering opens when we do.</span>
       </span>
     </div>
   );

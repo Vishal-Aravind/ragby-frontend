@@ -101,7 +101,7 @@ export default function PaymentReturn({ projectId, orderId, receipt, token, curr
             {total != null ? <span className="font-semibold">{money(total)}</span> : null}
           </p>
         </div>
-        <p className="text-sm text-gray-600">Your order is confirmed — a confirmation has been sent to your WhatsApp.</p>
+        <p className="text-sm text-gray-600">Your order is confirmed - a confirmation has been sent to your WhatsApp.</p>
         {order?.invoice_number && (
           <a
             href={invoiceHref(projectId, orderId, receipt)}

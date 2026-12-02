@@ -62,7 +62,7 @@ export default function DatabaseColumnsDialog({ source, onClose }) {
     <Dialog open={!!source} onOpenChange={(o) => { if (!o && !saving) onClose(); }}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Tables the AI can use — {source?.label}</DialogTitle>
+          <DialogTitle>Tables the AI can use - {source?.label}</DialogTitle>
         </DialogHeader>
         {!schema ? (
           <div className="flex justify-center py-10">

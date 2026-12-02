@@ -170,7 +170,7 @@ function WhatsAppItem({ projectId }) {
       // "Technical details" toggle below (refreshed right after this) is
       // where that belongs, same as the original sync-failed message.
       toast[res.ok ? "success" : "error"](
-        res.ok ? "Sync started again." : "Sync retry failed — see details below."
+        res.ok ? "Sync started again." : "Sync retry failed - see details below."
       );
       await refreshCoexistence();
     } finally {
@@ -267,7 +267,7 @@ function WhatsAppItem({ projectId }) {
             if (d.display_phone_number) setPhoneNumber(d.display_phone_number);
             toast.success(
               d.is_coexistence
-                ? "WhatsApp connected! Syncing your existing chats and contacts now — this can take a few hours."
+                ? "WhatsApp connected! Syncing your existing chats and contacts now - this can take a few hours."
                 : "WhatsApp connected!"
             );
             setLoading(false);
@@ -336,11 +336,11 @@ function WhatsAppItem({ projectId }) {
               <p className="text-xs font-medium">Chat history sync</p>
               {(coexistence.history_sync_status === "pending" || coexistence.history_sync_status === "in_progress") && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Loader2 size={11} className="animate-spin" /> Syncing your existing chats — this can take a few hours.
+                  <Loader2 size={11} className="animate-spin" /> Syncing your existing chats - this can take a few hours.
                 </p>
               )}
               {coexistence.history_sync_status === "declined" && (
-                <p className="text-xs text-muted-foreground">You chose not to share history — new conversations still work normally.</p>
+                <p className="text-xs text-muted-foreground">You chose not to share history - new conversations still work normally.</p>
               )}
               {coexistence.history_sync_status === "completed" && (
                 <p className="text-xs text-emerald-600">Your existing chats and contacts have been synced.</p>
@@ -348,7 +348,7 @@ function WhatsAppItem({ projectId }) {
               {coexistence.history_sync_status === "failed" && (
                 <div className="text-xs space-y-1.5">
                   <p className="text-red-600">
-                    We couldn't finish syncing your existing chat history — new conversations keep working normally.
+                    We couldn't finish syncing your existing chat history - new conversations keep working normally.
                   </p>
                   <button
                     onClick={handleRetrySync}
@@ -390,7 +390,7 @@ function WhatsAppItem({ projectId }) {
             <p className="text-xs font-medium">What you need:</p>
             <ol className="text-xs text-muted-foreground list-decimal list-inside space-y-0.5">
               <li>A Facebook Business account</li>
-              <li>A WhatsApp Business number — already using the WhatsApp Business App? You'll get the option to keep your existing chats and contacts.</li>
+              <li>A WhatsApp Business number - already using the WhatsApp Business App? You'll get the option to keep your existing chats and contacts.</li>
             </ol>
           </div>
           <Button onClick={launchSignup} disabled={loading} className="w-full">
@@ -584,7 +584,7 @@ function EmbedWidgetContent({ projectId, embedCode, copied, onCopy }) {
           <p className="text-sm font-medium">Which website will you use this chat widget on?</p>
           <p className="text-xs text-muted-foreground mt-1">
             Your embed code contains your project ID, which anyone can see in your
-            website's source. By telling us your website, the chat works <strong>only there</strong> —
+            website's source. By telling us your website, the chat works <strong>only there</strong> -
             nobody can copy the code onto another site and use up your monthly
             messages. You'll get the code right after.
           </p>
@@ -1037,7 +1037,7 @@ function ShopifyItem({ projectId }) {
           <div className="bg-white border rounded-xl px-4 py-3 space-y-1 text-xs text-muted-foreground">
             {lastSyncError ? (
               <div className="space-y-1">
-                <p className="text-red-600">Your last catalog sync didn't complete — try "Sync now" below.</p>
+                <p className="text-red-600">Your last catalog sync didn't complete - try "Sync now" below.</p>
                 <details>
                   <summary className="cursor-pointer select-none">Technical details</summary>
                   <p className="mt-1 font-mono text-[10px] break-all">{lastSyncError}</p>
@@ -1046,7 +1046,7 @@ function ShopifyItem({ projectId }) {
             ) : lastSyncedAt ? (
               <p>Last synced {new Date(lastSyncedAt).toLocaleString()}</p>
             ) : (
-              <p>First sync in progress — this can take a minute for large catalogs.</p>
+              <p>First sync in progress - this can take a minute for large catalogs.</p>
             )}
             <p>Products sync automatically when you add, edit, or remove them in Shopify.</p>
           </div>
@@ -1062,7 +1062,7 @@ function ShopifyItem({ projectId }) {
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Connect your Shopify store to sync your real catalog — sell through WhatsApp, answer product
+            Connect your Shopify store to sync your real catalog - sell through WhatsApp, answer product
             questions in chat, and (with the storefront chat widget installed) let customers check out
             directly on your own site.
           </p>

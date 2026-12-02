@@ -39,10 +39,10 @@ const MAX_TEXT_CHARS = 20000;
 // file-size concept the user perceives directly.
 function getCapHints(maxFileMB) {
   return {
-    documents: `Files up to ${maxFileMB}MB are supported — for larger files, split into multiple uploads.`,
+    documents: `Files up to ${maxFileMB}MB are supported - for larger files, split into multiple uploads.`,
     gsheet: "Up to 5,000 rows are indexed per sheet, across all tabs read.",
-    excel: `Files up to ${maxFileMB}MB are supported — for larger spreadsheets, split into multiple files and upload each as its own source.`,
-    website: "Very large sites may only get partial coverage — check back after a crawl to confirm everything you need was indexed.",
+    excel: `Files up to ${maxFileMB}MB are supported - for larger spreadsheets, split into multiple files and upload each as its own source.`,
+    website: "Very large sites may only get partial coverage - check back after a crawl to confirm everything you need was indexed.",
   };
 }
 
@@ -485,7 +485,7 @@ export default function DocumentsTab({
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">Add a Note</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Type anything you want your AI to know — a policy, an FAQ answer, a fact.</p>
+                <p className="text-xs text-gray-500 mt-0.5">Type anything you want your AI to know - a policy, an FAQ answer, a fact.</p>
               </div>
             </div>
             <Input
@@ -573,7 +573,7 @@ export default function DocumentsTab({
               <p className="text-xs text-gray-400">
                 {readAll
                   ? "All tabs will be indexed."
-                  : "Leave empty to index every tab. Type a tab name and press Enter to add it — a tab name can safely contain a comma."}
+                  : "Leave empty to index every tab. Type a tab name and press Enter to add it - a tab name can safely contain a comma."}
               </p>
             </div>
             <Button onClick={handleAddGsheet} disabled={connecting || previewing || !gsheetUrl.trim()}>
@@ -631,7 +631,7 @@ export default function DocumentsTab({
                     }
                   }}
                   onBlur={commitExcelTabDraft}
-                  placeholder={excelTabs.length ? "" : "Sheet names to index (optional) — type one, press Enter"}
+                  placeholder={excelTabs.length ? "" : "Sheet names to index (optional) - type one, press Enter"}
                   className="flex-1 min-w-[100px] text-sm outline-none bg-transparent"
                 />
               </div>
@@ -780,7 +780,7 @@ export default function DocumentsTab({
                       )}
                       {sourceJobState(source) === "incomplete" && (
                         <p className="text-xs text-red-600">
-                          ⚠ Indexing didn't finish — only part of it is available.{" "}
+                          ⚠ Indexing didn't finish - only part of it is available.{" "}
                           {source.type === "excel_local" ? "Re-upload the file." : "Press Reload."}
                         </p>
                       )}
@@ -857,7 +857,7 @@ export default function DocumentsTab({
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-2 pt-2">
-              <p className="text-sm font-semibold text-gray-800 px-2">Test chat — uses all your connected sources</p>
+              <p className="text-sm font-semibold text-gray-800 px-2">Test chat - uses all your connected sources</p>
               <button onClick={() => setShowChat(false)} className="p-1.5 rounded-lg hover:bg-gray-100">
                 <X size={16} className="text-gray-500" />
               </button>

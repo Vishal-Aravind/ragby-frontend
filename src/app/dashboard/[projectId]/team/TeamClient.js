@@ -191,7 +191,7 @@ export default function TeamClient({ projectId, initialData }) {
       {overSeatLimit && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
           This project has {seats.used} people but your plan includes {seats.limit} seat{seats.limit === 1 ? '' : 's'}.
-          Everyone keeps their access — you just can&apos;t add anyone new until you upgrade.
+          Everyone keeps their access - you just can&apos;t add anyone new until you upgrade.
         </div>
       )}
 
@@ -215,7 +215,7 @@ export default function TeamClient({ projectId, initialData }) {
 
         {data.members.length === 0 ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-            No teammates yet — invite one below.
+            No teammates yet - invite one below.
           </div>
         ) : (
           data.members.map(m => {
@@ -326,14 +326,14 @@ export default function TeamClient({ projectId, initialData }) {
           {atSeatLimit && !overSeatLimit ? (
             <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">
               {data.plan === 'business' ? (
-                <>You've used all {seats.limit} seats on the Business plan — <a href="/pricing" className="underline font-medium">see Enterprise</a> for larger teams.</>
+                <>You've used all {seats.limit} seats on the Business plan - <a href="/pricing" className="underline font-medium">see Enterprise</a> for larger teams.</>
               ) : (
                 <>You've used all {seats.limit} seat{seats.limit === 1 ? '' : 's'} on your current plan. Upgrade your plan to invite more teammates.</>
               )}
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              They need an existing Zavo account — ask them to sign up first if they don't have one yet.
+              They need an existing Zavo account - ask them to sign up first if they don't have one yet.
             </p>
           )}
           {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</p>}
@@ -366,8 +366,8 @@ export default function TeamClient({ projectId, initialData }) {
             </button>
           </div>
           <div className="text-xs text-muted-foreground space-y-0.5 pt-1">
-            <p><strong>Admin</strong> — everything except billing and deleting the project.</p>
-            <p><strong>Agent</strong> — Conversations and Leads only.</p>
+            <p><strong>Admin</strong> - everything except billing and deleting the project.</p>
+            <p><strong>Agent</strong> - Conversations and Leads only.</p>
           </div>
         </div>
       )}

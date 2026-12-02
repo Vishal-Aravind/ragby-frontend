@@ -169,7 +169,7 @@ export default function AppointmentsTab({ project }) {
     const res = await fetch(`/api/appointment-services/${svc.id}`, { method: 'DELETE' })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
-      toast.error(data.detail || data.error || 'This service has existing bookings — deactivate it instead of deleting.')
+      toast.error(data.detail || data.error || 'This service has existing bookings - deactivate it instead of deleting.')
       return
     }
     fetchData()
@@ -640,7 +640,7 @@ export default function AppointmentsTab({ project }) {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold">Services</p>
-                <p className="text-xs text-muted-foreground">What customers can book — each can have its own duration</p>
+                <p className="text-xs text-muted-foreground">What customers can book - each can have its own duration</p>
               </div>
               <button onClick={openNewServiceForm}
                 className="flex items-center gap-1 text-xs bg-indigo-600 text-white rounded-lg px-3 py-1.5">
@@ -650,13 +650,13 @@ export default function AppointmentsTab({ project }) {
 
             {services.some(s => s.payment_mode !== 'free') && !razorpayConnected && (
               <p className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-                One or more services collect payment, but Razorpay isn't connected yet — connect it in the
+                One or more services collect payment, but Razorpay isn't connected yet - connect it in the
                 Integrations tab so customers can actually pay.
               </p>
             )}
 
             {services.length === 0 ? (
-              <p className="text-xs text-muted-foreground py-2">No services yet — add one so customers can book.</p>
+              <p className="text-xs text-muted-foreground py-2">No services yet - add one so customers can book.</p>
             ) : (
               <div className="space-y-2">
                 {services.map(svc => (
@@ -882,7 +882,7 @@ export default function AppointmentsTab({ project }) {
             {settings.google_connected ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm text-green-700 bg-green-50 rounded-lg px-3 py-2">
-                  <Check size={13} /> Connected — availability synced automatically
+                  <Check size={13} /> Connected - availability synced automatically
                 </div>
                 <button onClick={disconnectGoogle}
                   className="text-xs text-red-600 border border-red-200 rounded-lg px-3 py-1.5 hover:bg-red-50">

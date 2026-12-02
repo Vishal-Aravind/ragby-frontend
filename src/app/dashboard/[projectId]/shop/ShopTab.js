@@ -578,13 +578,13 @@ export default function ShopTab({ project }) {
               />
               {!razorpayConnected && (config.razorpay_key_id || config.razorpay_key_secret) && (
                 <p className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-                  You're still using an older manual API key setup — connect with Razorpay above to switch to the
+                  You're still using an older manual API key setup - connect with Razorpay above to switch to the
                   new, more secure OAuth connection. Your existing setup keeps working until you do.
                 </p>
               )}
               {!razorpayConnected && !(config.razorpay_key_id || config.razorpay_key_secret) && (
                 <p className="text-xs text-gray-400">
-                  ⚠️ Connect Razorpay to collect payment — orders will be confirmed without collecting payment until then.
+                  ⚠️ Connect Razorpay to collect payment - orders will be confirmed without collecting payment until then.
                 </p>
               )}
 
@@ -689,7 +689,7 @@ export default function ShopTab({ project }) {
                       <div className="flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
                         <Lock size={13} className="text-blue-500 mt-0.5 shrink-0" />
                         <p className="text-xs text-blue-700">
-                          Name, description, price, image, and availability are managed by Shopify —
+                          Name, description, price, image, and availability are managed by Shopify -
                           edit them in your Shopify admin and they'll sync here automatically.
                           Category, GST %, and sort order are yours to set.
                         </p>
@@ -861,7 +861,7 @@ export default function ShopTab({ project }) {
                           ✏️
                         </Button>
                         {product.shopify_product_id ? (
-                          <span title="Remove it in Shopify instead — deleting here would just be re-added on the next sync">
+                          <span title="Remove it in Shopify instead - deleting here would just be re-added on the next sync">
                             <Button variant="ghost" size="sm" disabled className="text-gray-300 cursor-not-allowed">
                               <Trash2 size={13} />
                             </Button>

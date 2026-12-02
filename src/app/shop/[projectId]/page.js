@@ -495,7 +495,7 @@ export default function ShopPage() {
     storeToken(projectId, null);
     setToken(null);
     setIdentity((i) => ({ ...i, verified: false, reason: "expired" }));
-    toast("Your WhatsApp link has expired — send *menu* in WhatsApp for a fresh one.", { id: "token-expired" });
+    toast("Your WhatsApp link has expired - send *menu* in WhatsApp for a fresh one.", { id: "token-expired" });
   }, [projectId]);
 
   const onOrderNotEditable = useCallback(({ silent = false } = {}) => {
@@ -524,7 +524,7 @@ export default function ShopPage() {
       clearPending(projectId);
       if (orderId && orderId === pendingBanner.order_id) setOrderId("");
       setPendingBanner(null);
-      toast.success("Payment cancelled — your cart is still here", { id: "pay-cancelled" });
+      toast.success("Payment cancelled - your cart is still here", { id: "pay-cancelled" });
     } else {
       toast.error(
         r.data?.detail?.code === "order_not_cancellable"
@@ -668,7 +668,7 @@ export default function ShopPage() {
         </div>
         <p className="text-sm text-gray-500">
           Your cart has been saved.<br />
-          Go back to WhatsApp — your cart summary is waiting there with options to continue or edit.
+          Go back to WhatsApp - your cart summary is waiting there with options to continue or edit.
         </p>
         <button onClick={() => openWhatsAppChat(config?.store_phone)}
           className="w-full py-4 rounded-xl text-white font-semibold text-base flex items-center justify-center gap-2"
@@ -805,19 +805,19 @@ export default function ShopPage() {
 
       {identity.reason === "expired" && (
         <div className="px-4 py-2 text-center text-xs font-medium" style={{ background: "#fef3c7", color: "#92400e" }}>
-          Your link has expired — send <b>menu</b> in WhatsApp to get a fresh one.
+          Your link has expired - send <b>menu</b> in WhatsApp to get a fresh one.
         </div>
       )}
       {notEditable && (
         <div className="px-4 py-2 text-center text-xs font-medium" style={{ background: "#fee2e2", color: "#991b1b" }}>
-          This order is already being processed — place a new order
+          This order is already being processed - place a new order
         </div>
       )}
       {/* Only a shop with no online payment still needs WhatsApp: elsewhere a
           website visitor can type their number and pay at checkout. */}
       {!effectivePhone && config?.online_payment === false && (
         <div className="px-4 py-2 text-center text-xs font-medium" style={{ background: "#fef3c7", color: "#92400e" }}>
-          ⚠️ Open this menu from your WhatsApp chat to place an order — you can browse below, but checkout needs WhatsApp.
+          ⚠️ Open this menu from your WhatsApp chat to place an order - you can browse below, but checkout needs WhatsApp.
         </div>
       )}
       {restored && cartCount > 0 && (

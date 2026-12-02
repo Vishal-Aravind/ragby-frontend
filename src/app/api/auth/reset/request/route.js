@@ -38,7 +38,7 @@ export async function POST(req) {
     // Still uniform — a 429 here would confirm nothing about the account,
     // but telling the user to slow down is honest and not a leak.
     return NextResponse.json(
-      { error: "Too many reset requests — please wait and try again." },
+      { error: "Too many reset requests - please wait and try again." },
       { status: 429 }
     );
   }

@@ -94,11 +94,11 @@ export default function SourceColumnsDialog({ source, preview, onClose, onSaved 
     <Dialog open={open} onOpenChange={(o) => { if (!o && !saving) onClose(); }}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Choose what the AI can use{title ? ` — ${title}` : ""}</DialogTitle>
+          <DialogTitle>Choose what the AI can use{title ? ` - ${title}` : ""}</DialogTitle>
         </DialogHeader>
         <p className="text-xs text-gray-500">
           Anyone chatting with your bot can ask about ticked columns. Columns that look like
-          personal data (emails, phone numbers) start unticked — tick them only if customers
+          personal data (emails, phone numbers) start unticked - tick them only if customers
           should be able to see them.
         </p>
         {skipped.length > 0 && (

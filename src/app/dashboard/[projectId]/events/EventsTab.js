@@ -115,7 +115,7 @@ export default function EventsTab({ project }) {
       })
     } catch (e) {
       console.error(e)
-      alert("Couldn't save your changes. Check your connection — your design is still here.")
+      alert("Couldn't save your changes. Check your connection - your design is still here.")
       return false
     }
     if (!res.ok) {
@@ -340,9 +340,9 @@ export default function EventsTab({ project }) {
                   <tr key={r.id} className={i % 2 === 0 ? 'bg-white' : 'bg-muted/20'}>
                     <td className="px-4 py-3 font-medium">{r.name}</td>
                     <td className="px-4 py-3">+{r.phone}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{r.email || '—'}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{r.email || '-'}</td>
                     {extraFields(viewingEvent).map(f => (
-                      <td key={f.id} className="px-4 py-3 text-muted-foreground">{answerText((r.answers || {})[f.id]) || '—'}</td>
+                      <td key={f.id} className="px-4 py-3 text-muted-foreground">{answerText((r.answers || {})[f.id]) || '-'}</td>
                     ))}
                     <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{sourceText(r.source)}</td>
                     <td className="px-4 py-3">
@@ -362,7 +362,7 @@ export default function EventsTab({ project }) {
                     </td>
                     {isPaidEvent && (
                       <td className={`px-4 py-3 text-xs whitespace-nowrap ${r.payment_status === 'paid' && r.status !== 'cancelled' ? 'text-green-700' : r.payment_status === 'paid' || r.payment_status === 'underpaid' ? 'text-red-600 font-medium' : 'text-muted-foreground'}`}>
-                        {paymentText(r) || '—'}{r.amount && r.payment_status === 'paid' ? ` · ${priceText(r.amount, viewingEvent?.currency)}` : ''}
+                        {paymentText(r) || '-'}{r.amount && r.payment_status === 'paid' ? ` · ${priceText(r.amount, viewingEvent?.currency)}` : ''}
                       </td>
                     )}
                     <td className="px-4 py-3 text-muted-foreground text-xs">
@@ -383,7 +383,7 @@ export default function EventsTab({ project }) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold">Registrations</h2>
-          <p className="text-sm text-muted-foreground">Create event registrations — webinars, expos, workshops, demos</p>
+          <p className="text-sm text-muted-foreground">Create event registrations - webinars, expos, workshops, demos</p>
         </div>
         <button onClick={() => setShowCreate(true)}
           className="flex items-center gap-1.5 bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700">

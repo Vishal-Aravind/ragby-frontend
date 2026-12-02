@@ -158,7 +158,7 @@ export function NewProjectForm() {
       <div className="space-y-2">
         <label className="text-sm text-muted-foreground">
           Business domain{" "}
-          <span className="text-xs">(optional — helps AI give better answers)</span>
+          <span className="text-xs">(optional - helps AI give better answers)</span>
         </label>
         <select
           value={domain}

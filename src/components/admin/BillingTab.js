@@ -32,7 +32,7 @@ export default function BillingTab() {
             customers.map(c => (
               <tr key={c.id} className="border-b last:border-0 hover:bg-gray-50">
                 <td className="px-4 py-2.5">
-                  <p className="font-medium text-gray-900">{c.name || "—"}</p>
+                  <p className="font-medium text-gray-900">{c.name || "-"}</p>
                   <p className="text-xs text-muted-foreground">{c.email}</p>
                 </td>
                 <td className="px-4 py-2.5">
@@ -50,7 +50,7 @@ export default function BillingTab() {
                       View in Razorpay <ExternalLink size={11} />
                     </a>
                   ) : (
-                    <span className="text-xs text-muted-foreground">—</span>
+                    <span className="text-xs text-muted-foreground">-</span>
                   )}
                 </td>
               </tr>

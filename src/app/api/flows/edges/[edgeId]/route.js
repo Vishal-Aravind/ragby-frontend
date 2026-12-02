@@ -36,7 +36,7 @@ export async function DELETE(req, { params }) {
     return NextResponse.json({ error: "Could not delete the connection." }, { status: 500 });
   }
   if (!deleted || deleted.length === 0) {
-    return NextResponse.json({ error: "Delete affected no rows — check permissions" }, { status: 403 });
+    return NextResponse.json({ error: "Delete affected no rows - check permissions" }, { status: 403 });
   }
   return NextResponse.json({ status: "deleted" });
 }

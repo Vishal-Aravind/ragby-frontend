@@ -156,7 +156,7 @@ export default function OffersPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold text-gray-900">Offers & coupons</h3>
-          <p className="text-xs text-gray-400">Discounts for your menu page. One offer applies per order — the best one the customer qualifies for.</p>
+          <p className="text-xs text-gray-400">Discounts for your menu page. One offer applies per order - the best one the customer qualifies for.</p>
         </div>
         {isAdmin && (
           <Button size="sm" onClick={() => openEditor("new")}>
@@ -203,7 +203,7 @@ export default function OffersPanel({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {visible.map(o => {
-            const [stateLabel, stateCls] = STATE_BADGE[o.state] || [o.state || "—", "bg-gray-50 text-gray-500 border-gray-200"];
+            const [stateLabel, stateCls] = STATE_BADGE[o.state] || [o.state || "-", "bg-gray-50 text-gray-500 border-gray-200"];
             const archived = o.state === "archived" || !!o.archived_at;
             const conditions = conditionsLine(o, { currency, timeZone: defaultTimezone });
             return (

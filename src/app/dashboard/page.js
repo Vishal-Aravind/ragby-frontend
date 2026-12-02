@@ -75,7 +75,7 @@ function UsageBar({ usage }) {
         )}
         {isAtLimit && (
           <p className="text-xs text-red-500 mt-1">
-            Limit reached — upgrade to continue
+            Limit reached - upgrade to continue
           </p>
         )}
       </div>

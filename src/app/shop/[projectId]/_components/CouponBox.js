@@ -51,7 +51,7 @@ export default function CouponBox({ quote, currency, accent, busy, disabledText,
           <CheckCircle2 size={18} className="text-green-600 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-green-800">
-              {appliedByCode ? <span className="font-mono">{offer.code || coupon.code}</span> : offer.title} applied — you save {money(saving)}
+              {appliedByCode ? <span className="font-mono">{offer.code || coupon.code}</span> : offer.title} applied - you save {money(saving)}
             </p>
             {!appliedByCode && <p className="text-xs text-green-700">Applied automatically</p>}
           </div>

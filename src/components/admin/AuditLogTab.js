@@ -49,9 +49,9 @@ export default function AuditLogTab() {
                       {ACTION_LABELS[e.action] || e.action}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">{e.target_type ? `${e.target_type}:${e.target_id}` : "—"}</td>
+                  <td className="px-4 py-2.5 text-muted-foreground">{e.target_type ? `${e.target_type}:${e.target_id}` : "-"}</td>
                   <td className="px-4 py-2.5 text-xs text-muted-foreground font-mono">
-                    {e.metadata && Object.keys(e.metadata).length > 0 ? JSON.stringify(e.metadata) : "—"}
+                    {e.metadata && Object.keys(e.metadata).length > 0 ? JSON.stringify(e.metadata) : "-"}
                   </td>
                 </tr>
               ))

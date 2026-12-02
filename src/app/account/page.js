@@ -121,7 +121,7 @@ export default function AccountPage() {
     setPlanData(data);
     if (data.has_subscription) {
       setAwaitingCheckout(false);
-      toast.success("Payment received — plan updated!");
+      toast.success("Payment received - plan updated!");
       loadInvoices();
     }
   });
@@ -156,7 +156,7 @@ export default function AccountPage() {
       });
       const data = await res.json();
       if (res.ok) {
-        toast.success("Plan change submitted — this can take a few seconds to reflect.");
+        toast.success("Plan change submitted - this can take a few seconds to reflect.");
         setShowChangePlan(false);
         setTimeout(loadPlan, 3000);
       } else if ((data.detail || "").toLowerCase().includes("upi")) {
@@ -267,8 +267,8 @@ export default function AccountPage() {
             <div className="flex items-center gap-2 text-xs bg-amber-50 text-amber-700 border border-amber-100 rounded-lg px-3 py-2">
               <XCircle size={13} />
               {cancelsOnDate
-                ? <>Cancelled — you'll keep {PLAN_LABELS[plan]} access until <strong>{cancelsOnDate}</strong>, then it drops to Free.</>
-                : <>Cancelled — this subscription will not renew.</>}
+                ? <>Cancelled - you'll keep {PLAN_LABELS[plan]} access until <strong>{cancelsOnDate}</strong>, then it drops to Free.</>
+                : <>Cancelled - this subscription will not renew.</>}
             </div>
           )}
 
@@ -281,7 +281,7 @@ export default function AccountPage() {
               <AlertTriangle size={13} className="mt-0.5 shrink-0" />
               <span>
                 You've used {used.toLocaleString()} messages this month. The Free plan includes{" "}
-                {PLAN_LIMITS.free.toLocaleString()}, and this month's usage carries over — so replies
+                {PLAN_LIMITS.free.toLocaleString()}, and this month's usage carries over - so replies
                 will pause as soon as the plan drops, until the count resets next month.
               </span>
             </div>
@@ -303,7 +303,7 @@ export default function AccountPage() {
             </div>
             <div className="flex justify-between text-xs mt-1.5">
               {isAtLimit ? (
-                <span className="text-red-500">Limit reached — upgrade to continue</span>
+                <span className="text-red-500">Limit reached - upgrade to continue</span>
               ) : isNearLimit ? (
                 <span className="text-amber-600">⚠️ {remaining.toLocaleString()} messages remaining</span>
               ) : (
@@ -386,7 +386,7 @@ export default function AccountPage() {
               {upiBlocked ? (
                 <div className="border border-amber-200 bg-amber-50 rounded-lg p-3 space-y-2">
                   <p className="text-xs text-amber-800">
-                    This subscription was paid via UPI — Razorpay doesn't support editing a UPI subscription's plan directly.
+                    This subscription was paid via UPI - Razorpay doesn't support editing a UPI subscription's plan directly.
                     Cancel it and subscribe to the new plan instead (or pay by card next time to change plans directly).
                   </p>
                   <button
@@ -482,7 +482,7 @@ export default function AccountPage() {
               {invoices.map((inv) => (
                 <div key={inv.id} className="flex items-center justify-between text-sm border-b pb-2 last:border-0 last:pb-0">
                   <span className="text-muted-foreground">
-                    {inv.created_at ? new Date(inv.created_at * 1000).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" }) : "—"}
+                    {inv.created_at ? new Date(inv.created_at * 1000).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" }) : "-"}
                   </span>
                   <span className="text-gray-700">
                     {inv.currency || "INR"} {((inv.amount_paid ?? inv.amount ?? 0) / 100).toFixed(2)}

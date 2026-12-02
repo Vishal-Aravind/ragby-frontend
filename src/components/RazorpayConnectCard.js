@@ -109,7 +109,7 @@ export default function RazorpayConnectCard({ projectId, compact = false, onStat
       <div className="space-y-3">
         <div className="flex items-center gap-2 text-sm bg-white border rounded-xl px-4 py-3">
           <div className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
-          <span>Connected via Razorpay OAuth{accountId ? <> — <strong>{accountId}</strong></> : null}</span>
+          <span>Connected via Razorpay OAuth{accountId ? <> - <strong>{accountId}</strong></> : null}</span>
         </div>
         {!compact && (
           <p className="text-xs text-gray-400">
@@ -126,7 +126,7 @@ export default function RazorpayConnectCard({ projectId, compact = false, onStat
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Connect your Razorpay account to accept payments — no API keys to copy, just authorize and go.
+        Connect your Razorpay account to accept payments - no API keys to copy, just authorize and go.
         We never touch the money; it goes straight into your Razorpay account.
       </p>
       <Button onClick={handleConnect} disabled={loading} className="w-full">

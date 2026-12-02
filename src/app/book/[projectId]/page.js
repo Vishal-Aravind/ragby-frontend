@@ -653,7 +653,7 @@ export default function BookingPage() {
                 <p className="text-[11px] text-gray-400">
                   {selectedService.payment_mode === "hold_to_confirm"
                     ? "You'll pay right after booking to hold this slot."
-                    : "Your booking confirms now — payment can be completed after."}
+                    : "Your booking confirms now - payment can be completed after."}
                 </p>
               )}
 

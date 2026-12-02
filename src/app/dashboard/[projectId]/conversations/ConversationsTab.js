@@ -480,7 +480,7 @@ export default function ConversationsTab({ projectId }) {
             <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0 }}>
               <div style={{ flex: 1, overflowY: "auto", padding: "16px", background: "#fffbeb", display: "flex", flexDirection: "column", gap: 10 }}>
                 <p style={{ fontSize: 11, color: "#92400e", margin: "0 0 4px", fontWeight: 600 }}>
-                  🔒 Internal notes &amp; assignment history — visible to your team only, never sent to the customer
+                  🔒 Internal notes &amp; assignment history - visible to your team only, never sent to the customer
                 </p>
                 {notesLoading && <div style={{ textAlign: "center", color: "#94a3b8", fontSize: 13, marginTop: 16 }}>Loading...</div>}
                 {!notesLoading && notes.length === 0 && history.length === 0 && (
@@ -540,7 +540,7 @@ export default function ConversationsTab({ projectId }) {
             <div style={{ padding: "8px 16px", background: "#fff7ed", borderBottom: "1px solid #fed7aa", display: "flex", alignItems: "center", gap: 8 }}>
               <AlertCircle size={14} color="#ea580c" />
               <p style={{ fontSize: 12, color: "#ea580c", margin: 0, fontWeight: 500 }}>
-                This user requested a human. The bot is paused — reply below to continue the conversation.
+                This user requested a human. The bot is paused - reply below to continue the conversation.
               </p>
             </div>
           )}

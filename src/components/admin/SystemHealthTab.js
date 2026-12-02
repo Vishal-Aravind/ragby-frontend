@@ -21,7 +21,7 @@ const JOB_LABELS = {
 function jobWarning(name, detail) {
   if (!detail) return null;
   if (name === "whatsapp_sync_monitor" && detail.stalled_count > 0) {
-    return `${detail.stalled_count} sync${detail.stalled_count === 1 ? "" : "s"} stalled past 12h — Meta offboards at 24h`;
+    return `${detail.stalled_count} sync${detail.stalled_count === 1 ? "" : "s"} stalled past 12h - Meta offboards at 24h`;
   }
   if (name === "shopify_reconciliation" && detail.failed > 0) {
     return `${detail.failed} of ${detail.total} stores failed to sync`;

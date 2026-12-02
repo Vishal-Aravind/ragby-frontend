@@ -273,7 +273,7 @@ export default function CampaignsTab({ project }) {
       if (new Date(scheduledAt) <= new Date()) return setError("Scheduled time must be in the future")
     }
     if (recurrence !== 'none' && recipientFilter === 'csv') {
-      return setError("Recurring campaigns can't use a one-time CSV upload — pick a live filter instead")
+      return setError("Recurring campaigns can't use a one-time CSV upload - pick a live filter instead")
     }
     setError(null)
 
@@ -299,7 +299,7 @@ export default function CampaignsTab({ project }) {
         recipientCount = countData.count
         skippedCount = countData.skipped_count || 0
         if (countData.over_limit) {
-          setError(`This would message ${countData.count} people. A single campaign can reach at most ${countData.max} — narrow the filter or split it up.`)
+          setError(`This would message ${countData.count} people. A single campaign can reach at most ${countData.max} - narrow the filter or split it up.`)
           return
         }
       } catch {
@@ -623,7 +623,7 @@ export default function CampaignsTab({ project }) {
               <div className="mt-3 space-y-2">
                 {availableTags.length === 0 ? (
                   <p className="text-xs text-muted-foreground">
-                    No tags exist yet — add tags to leads in the Leads tab first.
+                    No tags exist yet - add tags to leads in the Leads tab first.
                   </p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
@@ -650,7 +650,7 @@ export default function CampaignsTab({ project }) {
                   ) : (
                     <>
                       <p className="text-sm text-muted-foreground">Click to upload CSV or Excel file</p>
-                      <p className="text-xs text-muted-foreground mt-1">Required column: phone — Optional: name. Best: numbers with country code (+91…)</p>
+                      <p className="text-xs text-muted-foreground mt-1">Required column: phone - Optional: name. Best: numbers with country code (+91…)</p>
                     </>
                   )}
                 </div>
@@ -678,7 +678,7 @@ export default function CampaignsTab({ project }) {
                     {numberCheck.ready.length > 0 && (
                       <div className="text-muted-foreground bg-muted/30 rounded p-2">
                         {numberCheck.ready.map((c, i) => (
-                          <p key={i}><span className="font-mono">{c.phone}</span>{c.name ? ` — ${c.name}` : ''}</p>
+                          <p key={i}><span className="font-mono">{c.phone}</span>{c.name ? ` - ${c.name}` : ''}</p>
                         ))}
                         {numberCheck.ready_count > numberCheck.ready.length && <p>...and {numberCheck.ready_count - numberCheck.ready.length} more</p>}
                       </div>
@@ -687,7 +687,7 @@ export default function CampaignsTab({ project }) {
                       <div className="bg-amber-50 border border-amber-200 rounded p-2 text-amber-800 max-h-40 overflow-y-auto">
                         <p className="font-medium">⚠️ {numberCheck.skipped_count} skipped - they won't be messaged or charged:</p>
                         {numberCheck.skipped.map((c, i) => (
-                          <p key={i}><span className="font-mono">{c.phone || '(empty)'}</span>{c.name ? ` — ${c.name}` : ''}: {c.reason}</p>
+                          <p key={i}><span className="font-mono">{c.phone || '(empty)'}</span>{c.name ? ` - ${c.name}` : ''}: {c.reason}</p>
                         ))}
                         {numberCheck.skipped_count > numberCheck.skipped.length && <p>...and {numberCheck.skipped_count - numberCheck.skipped.length} more</p>}
                       </div>
@@ -751,7 +751,7 @@ export default function CampaignsTab({ project }) {
                     </div>
                     {recurrence !== 'none' && (
                       <p className="text-xs text-muted-foreground mt-1">
-                        Each run re-checks your "{recipientFilter}" filter fresh — new matching leads get included automatically.
+                        Each run re-checks your "{recipientFilter}" filter fresh - new matching leads get included automatically.
                       </p>
                     )}
                   </div>

@@ -63,7 +63,7 @@ export async function PATCH(req, { params }) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if (await rateLimited(req)) {
-    return NextResponse.json({ error: "Too many changes — please wait and try again." }, { status: 429 });
+    return NextResponse.json({ error: "Too many changes - please wait and try again." }, { status: 429 });
   }
 
   let body;
@@ -115,7 +115,7 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ error: "Could not save that change." }, { status: 500 });
   }
   if (!data) {
-    return NextResponse.json({ error: "Update affected no rows — check permissions" }, { status: 403 });
+    return NextResponse.json({ error: "Update affected no rows - check permissions" }, { status: 403 });
   }
   return NextResponse.json(data);
 }
@@ -127,7 +127,7 @@ export async function DELETE(req, { params }) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if (await rateLimited(req)) {
-    return NextResponse.json({ error: "Too many changes — please wait and try again." }, { status: 429 });
+    return NextResponse.json({ error: "Too many changes - please wait and try again." }, { status: 429 });
   }
 
   const gate = await gateForMember(user.id, memberId);
@@ -144,7 +144,7 @@ export async function DELETE(req, { params }) {
     return NextResponse.json({ error: "Could not remove that teammate." }, { status: 500 });
   }
   if (!deleted || deleted.length === 0) {
-    return NextResponse.json({ error: "Delete affected no rows — check permissions" }, { status: 403 });
+    return NextResponse.json({ error: "Delete affected no rows - check permissions" }, { status: 403 });
   }
   return NextResponse.json({ success: true });
 }

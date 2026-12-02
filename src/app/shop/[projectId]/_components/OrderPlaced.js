@@ -49,7 +49,7 @@ export default function OrderPlaced({ projectId, result, currency, accent, onMyO
           <p className="text-xs text-blue-700">We applied the best available offer for you.</p>
         )}
         <p className="text-sm text-gray-600">
-          {sent ? "We've sent the details to your WhatsApp." : "Keep your order ID handy — the store will contact you if anything changes."}
+          {sent ? "We've sent the details to your WhatsApp." : "Keep your order ID handy - the store will contact you if anything changes."}
         </p>
         <div className="space-y-2">
           {result?.invoice_number && projectId && (

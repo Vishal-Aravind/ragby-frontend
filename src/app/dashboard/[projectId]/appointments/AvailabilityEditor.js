@@ -277,10 +277,10 @@ export function ServiceOverrides({ form, setForm }) {
           tip="How far apart this service's bookable start times are, instead of your overall settings value. 15 = slots at :00, :15, :30, :45." />
         <NumberField label="Buffer before (min)" min={0} max={240} nullable placeholder="Same as Booking rules" value={form.buffer_before_minutes}
           onChange={v => set('buffer_before_minutes', v)}
-          tip="Free time blocked off right before each booking of this service, instead of your overall settings value — e.g. time to get set up." />
+          tip="Free time blocked off right before each booking of this service, instead of your overall settings value - e.g. time to get set up." />
         <NumberField label="Buffer after (min)" min={0} max={240} nullable placeholder="Same as Booking rules" value={form.buffer_after_minutes}
           onChange={v => set('buffer_after_minutes', v)}
-          tip="Free time blocked off right after each booking of this service, instead of your overall settings value — e.g. cleanup or travel time." />
+          tip="Free time blocked off right after each booking of this service, instead of your overall settings value - e.g. cleanup or travel time." />
         <DurationField label="Minimum notice" nullable placeholder="Same as Booking rules" value={form.min_notice_minutes}
           onChange={v => set('min_notice_minutes', v)}
           tip="How far in advance this service must be booked, instead of your overall settings value. 0 = can be booked right up until it starts." />
@@ -305,7 +305,7 @@ export function ServiceOptions({ form, setForm, schedules }) {
       <div className="space-y-1">
         <label className="text-xs text-muted-foreground inline-flex items-center">
           Schedule (when it can be booked)
-          <InfoTip text="Which working hours this service follows. Leave on Default unless you've made a separate schedule — like Evenings only — in the Availability tab and want this service to use it instead." />
+          <InfoTip text="Which working hours this service follows. Leave on Default unless you've made a separate schedule - like Evenings only - in the Availability tab and want this service to use it instead." />
         </label>
         <select className={inputCls} value={form.schedule_id || ''} onChange={e => set('schedule_id', e.target.value || null)}>
           <option value="">Default schedule</option>
@@ -337,7 +337,7 @@ export function ServiceOptions({ form, setForm, schedules }) {
 
       <NumberField label="Max bookings per day for this service" min={1} max={1000} nullable placeholder="No limit"
         value={form.max_per_day} onChange={v => set('max_per_day', v)}
-        tip="Caps how many times just THIS service can be booked in one day — separate from your overall business-wide daily limit. Leave empty for no extra cap." />
+        tip="Caps how many times just THIS service can be booked in one day - separate from your overall business-wide daily limit. Leave empty for no extra cap." />
 
       <label className="flex items-start gap-2 text-xs">
         <input type="checkbox" className="mt-0.5" checked={!!form.requires_approval} onChange={e => set('requires_approval', e.target.checked)} />
@@ -359,7 +359,7 @@ export function ServiceOptions({ form, setForm, schedules }) {
         <input className={inputCls} maxLength={300} placeholder="e.g. 12 Main Street, Chennai, or a Google Meet link"
           value={form.location || ''} onChange={e => set('location', e.target.value)} />
         <p className="text-xs text-muted-foreground">
-          For an online appointment, paste your Zoom or Google Meet link here — it's sent straight to the
+          For an online appointment, paste your Zoom or Google Meet link here - it's sent straight to the
           customer in their booking confirmation, so they don't have to ask you for it.
         </p>
       </div>

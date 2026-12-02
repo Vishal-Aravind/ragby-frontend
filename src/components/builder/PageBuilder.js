@@ -257,7 +257,7 @@ function BlockEditPanel({ block, onChange, onUploadImage, onOpenFields }) {
       return (
         <div className="space-y-3">
           <TextAreaField label="HTML code" value={p.code} onChange={v => update({ code: v })} rows={8} mono />
-          <p className="text-xs text-amber-600">⚠️ Advanced — scripts are not executed for security</p>
+          <p className="text-xs text-amber-600">⚠️ Advanced - scripts are not executed for security</p>
         </div>
       )
     default:
@@ -887,7 +887,7 @@ export default function PageBuilder({ event, onSave, onClose, projectId }) {
                         People pay online first. Their seat is held for 15 minutes and confirmed once paid.
                       </p>
                       {!(parseFloat(details.price) > 0) && (
-                        <p className="text-[11px] text-amber-700">Enter an amount — otherwise this saves as a free event.</p>
+                        <p className="text-[11px] text-amber-700">Enter an amount - otherwise this saves as a free event.</p>
                       )}
                       {parseFloat(details.price) > 0 && razorpayConnected === false && (
                         <p className="text-[11px] text-amber-700">Connect Razorpay in Integrations first. Until then nobody can register for this event.</p>

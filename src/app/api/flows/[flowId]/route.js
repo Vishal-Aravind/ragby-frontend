@@ -104,7 +104,7 @@ export async function PUT(req, { params }) {
   }
   if (!data) {
     return NextResponse.json(
-      { error: "Update affected no rows — check permissions" },
+      { error: "Update affected no rows - check permissions" },
       { status: 403 }
     );
   }
@@ -140,7 +140,7 @@ export async function DELETE(req, { params }) {
     return NextResponse.json({ error: "Could not delete the flow." }, { status: 500 });
   }
   if (!deletedRows || deletedRows.length === 0) {
-    return NextResponse.json({ error: "Delete affected no rows — check permissions" }, { status: 403 });
+    return NextResponse.json({ error: "Delete affected no rows - check permissions" }, { status: 403 });
   }
   return NextResponse.json({ status: "deleted" });
 }

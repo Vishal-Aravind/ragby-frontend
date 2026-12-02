@@ -295,7 +295,7 @@ export default function OfferEditor({
       <SheetContent side="right" className="w-full sm:max-w-xl p-0 gap-0 overflow-y-auto">
         <SheetHeader className="px-5 pt-5 pb-3 border-b">
           <SheetTitle>{isEdit ? "Edit offer" : mode === "duplicate" ? "Duplicate offer" : "Create offer"}</SheetTitle>
-          <SheetDescription>One offer applies per order — customers always get the best one they qualify for.</SheetDescription>
+          <SheetDescription>One offer applies per order - customers always get the best one they qualify for.</SheetDescription>
         </SheetHeader>
 
         <div className="px-5 py-5 space-y-6">
@@ -391,7 +391,7 @@ export default function OfferEditor({
                   <div>
                     <p className="text-sm font-medium text-gray-700">Show this code on the menu page</p>
                     <p className="text-xs text-gray-400">
-                      {form.is_visible ? "Customers see it in the offers strip" : "Secret code — only people you share it with can use it (6+ characters)"}
+                      {form.is_visible ? "Customers see it in the offers strip" : "Secret code - only people you share it with can use it (6+ characters)"}
                     </p>
                   </div>
                   <Switch checked={form.is_visible} onCheckedChange={on => setField("is_visible", on)} />
@@ -500,7 +500,7 @@ export default function OfferEditor({
               🏷️ {preview}
             </p>
             {form.application === "code" && !form.is_visible && (
-              <p className="text-xs text-green-700 mt-1">Hidden from the menu — shown only after the customer types the code.</p>
+              <p className="text-xs text-green-700 mt-1">Hidden from the menu - shown only after the customer types the code.</p>
             )}
           </div>
 

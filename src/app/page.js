@@ -8,7 +8,7 @@ import { MessageCircle, ShoppingBag, CalendarDays, FileText, Megaphone, Users } 
 // privacy policy, and show the same app name as the OAuth consent screen
 // ("Askzavo"). A login-only splash here failed that review.
 export const metadata = {
-  title: "Askzavo — WhatsApp orders, bookings and AI chat for small businesses",
+  title: "Askzavo - WhatsApp orders, bookings and AI chat for small businesses",
   description:
     "Askzavo helps small businesses take orders and appointment bookings on WhatsApp and their website, without marketplace commission.",
 };
@@ -27,7 +27,7 @@ const FEATURES = [
   {
     icon: MessageCircle,
     title: "AI assistant",
-    body: "Answers customer questions from your own documents, website and price lists — on WhatsApp, Telegram and your website.",
+    body: "Answers customer questions from your own documents, website and price lists - on WhatsApp, Telegram and your website.",
   },
   {
     icon: FileText,
@@ -73,10 +73,10 @@ export default function Home() {
         <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Askzavo</h1>
           <p className="mt-4 text-xl sm:text-2xl text-gray-700">
-            Take orders and bookings on WhatsApp — without the commission
+            Take orders and bookings on WhatsApp - without the commission
           </p>
           <p className="mt-4 text-gray-600 max-w-2xl mx-auto">
-            Askzavo is a business-automation platform for small businesses — restaurants, salons,
+            Askzavo is a business-automation platform for small businesses - restaurants, salons,
             clinics, shops and service providers. Your customers order, book and get answers on
             WhatsApp and your website, and you manage everything from one dashboard.
           </p>

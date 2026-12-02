@@ -87,7 +87,7 @@ export async function POST(req) {
     });
     if (!rateCheck.ok) {
       return NextResponse.json(
-        { error: "Too many uploads — please wait a little and try again." },
+        { error: "Too many uploads - please wait a little and try again." },
         { status: 429 }
       );
     }

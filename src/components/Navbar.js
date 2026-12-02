@@ -151,7 +151,7 @@ export default function Navbar() {
                 </button>
 
                 {/* Manage subscription — paid users only. No hosted portal to
-                    redirect to (unlike Stripe) — /account is the self-built
+                    redirect to (unlike Stripe) - /account is the self-built
                     manage-billing UI now. */}
                 {hasSubscription && (
                   <button

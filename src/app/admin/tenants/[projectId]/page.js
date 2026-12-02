@@ -71,7 +71,7 @@ export default function TenantDetailPage() {
   };
 
   const handlePlanOverride = async (plan) => {
-    if (!(await confirmDialog({ title: `Set plan to "${plan}"?`, description: "This does not touch their Razorpay subscription — the next real billing event will overwrite it.", confirmText: "Set plan" }))) return;
+    if (!(await confirmDialog({ title: `Set plan to "${plan}"?`, description: "This does not touch their Razorpay subscription - the next real billing event will overwrite it.", confirmText: "Set plan" }))) return;
     const result = await runAction("plan-override", { plan }, `Plan set to ${plan}`);
     if (result) load();
   };
@@ -123,7 +123,7 @@ export default function TenantDetailPage() {
 
       {viewAs && (
         <div className="bg-purple-600 text-white text-sm px-6 py-2 flex items-center justify-between">
-          <span className="flex items-center gap-2"><Eye size={14} /> Viewing as {owner?.email} — read-only, expires in {formatMinutesLeft(viewAs.expiresAt)}</span>
+          <span className="flex items-center gap-2"><Eye size={14} /> Viewing as {owner?.email} - read-only, expires in {formatMinutesLeft(viewAs.expiresAt)}</span>
           <button onClick={() => setViewAs(null)} className="text-xs underline">Dismiss</button>
         </div>
       )}
@@ -165,7 +165,7 @@ export default function TenantDetailPage() {
 
         {/* Recent activity */}
         <div className="bg-white border rounded-2xl p-4">
-          <h3 className="text-sm font-semibold mb-3">Activity — last 7 days</h3>
+          <h3 className="text-sm font-semibold mb-3">Activity - last 7 days</h3>
           <div className="grid grid-cols-5 gap-3 text-center">
             {[
               { icon: MessageCircle, label: "Chats", value: activityLast7Days.chats },

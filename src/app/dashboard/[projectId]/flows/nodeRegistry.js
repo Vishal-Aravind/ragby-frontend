@@ -153,7 +153,7 @@ export const NODE_REGISTRY = [
   },
   {
     type: "message_shop", category: "Actions", label: "Shop", icon: ShoppingCart, channels: BOTH,
-    description: "Send a link to your product catalog — customer browses, orders and pays, then returns to chat.",
+    description: "Send a link to your product catalog - customer browses, orders and pays, then returns to chat.",
     webDescription: "Send a link to your product catalog so visitors can browse it (checkout happens on WhatsApp).",
     bg: "#f0fdf4", border: "#4ade80", text: "#14532d", badge: "#dcfce7",
     emptyContent: { body: "Browse our menu and add items to your cart 🛒\nSelect multiple items at once", button_text: "View Menu", catalog_id: "" },
@@ -191,7 +191,7 @@ export const NODE_REGISTRY = [
   },
   {
     type: "ask_a_question", category: "AI & Handoff", label: "Ask AI", icon: Sparkles, channels: BOTH,
-    description: "Hand the conversation to AI — the customer can ask anything, answered from your documents.",
+    description: "Hand the conversation to AI - the customer can ask anything, answered from your documents.",
     bg: "#fffbeb", border: "#fcd34d", text: "#78350f", badge: "#fef3c7",
     emptyContent: { body: "You can now ask me anything!" },
   },

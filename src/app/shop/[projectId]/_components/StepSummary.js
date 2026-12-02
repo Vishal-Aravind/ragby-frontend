@@ -135,7 +135,7 @@ export default function StepSummary({
         {isDelivery ? (
           <div className="text-sm text-gray-700 space-y-0.5">
             <p className="font-semibold text-gray-900">{form.name}</p>
-            <p>{addressText}{a.pincode ? ` — ${a.pincode}` : ""}</p>
+            <p>{addressText}{a.pincode ? ` - ${a.pincode}` : ""}</p>
             {ready && quote.delivery_distance_km != null && (
               <p className="text-xs text-gray-500">{formatKm(quote.delivery_distance_km)} from {shop?.name || "the shop"}</p>
             )}
@@ -195,7 +195,7 @@ export default function StepSummary({
             {isDelivery && (
               <div className="flex justify-between text-gray-600">
                 <span>Delivery fee</span>
-                {!ready ? <Skeleton /> : !quote.delivery?.available ? <span>—</span> : deliveryDiscount > 0 && fee > 0 ? (
+                {!ready ? <Skeleton /> : !quote.delivery?.available ? <span>-</span> : deliveryDiscount > 0 && fee > 0 ? (
                   <span><s className="text-gray-400 mr-1">{money(fee)}</s><span className="font-semibold text-green-700">FREE</span></span>
                 ) : fee === 0 ? (
                   <span className="font-semibold text-green-700">FREE</span>

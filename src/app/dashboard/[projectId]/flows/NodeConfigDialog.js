@@ -260,7 +260,7 @@ export default function NodeConfigDialog({ node, onOpenChange, onChange, onSetSt
                 placeholder="Type your message..." />
               <VariableChips variables={variables} onInsert={insertVar} />
               {!web && (type === "message_buttons" || type === "message_list") && !(content.body || "").trim() && (
-                <p className="text-xs text-amber-700">WhatsApp needs a message above the options — until you add one, customers see &quot;Please choose an option:&quot;.</p>
+                <p className="text-xs text-amber-700">WhatsApp needs a message above the options - until you add one, customers see &quot;Please choose an option:&quot;.</p>
               )}
             </div>
           )}
@@ -360,7 +360,7 @@ export default function NodeConfigDialog({ node, onOpenChange, onChange, onSetSt
           {type === "message_location" && (
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">
-                Location details <span className="text-red-500">— name, lat & lng required</span>
+                Location details <span className="text-red-500">- name, lat & lng required</span>
               </Label>
               <Input placeholder="Location name * e.g. Our Office" value={content.name || ""}
                 onChange={e => updateContent("name", e.target.value)} />
@@ -426,7 +426,7 @@ export default function NodeConfigDialog({ node, onOpenChange, onChange, onSetSt
               </div>
               <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5 flex items-start gap-1.5">
                 <TriangleAlert size={12} className="mt-0.5 shrink-0" />
-                Max 22 hours — keeps a safe 2hr buffer before WhatsApp's 24h reply window closes.
+                Max 22 hours - keeps a safe 2hr buffer before WhatsApp's 24h reply window closes.
               </p>
             </div>
           )}
@@ -468,7 +468,7 @@ export default function NodeConfigDialog({ node, onOpenChange, onChange, onSetSt
                   On the website, visitors can browse this catalog; placing and paying for an order happens on WhatsApp. The next node runs straight away.
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground">Connect a node after this one — it runs once payment is confirmed.</p>
+                <p className="text-xs text-muted-foreground">Connect a node after this one - it runs once payment is confirmed.</p>
               )}
             </div>
           )}
@@ -500,7 +500,7 @@ export default function NodeConfigDialog({ node, onOpenChange, onChange, onSetSt
                 <Label className="text-xs text-muted-foreground">Message</Label>
                 <Textarea rows={2} value={content.body || ""}
                   onChange={e => updateContent("body", e.target.value)}
-                  placeholder="Register now — limited spots available!" />
+                  placeholder="Register now - limited spots available!" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Button text</Label>

@@ -58,7 +58,7 @@ export default function TenantsTab() {
                   onClick={() => router.push(`/admin/tenants/${t.id}`)}
                 >
                   <td className="px-4 py-2.5 font-medium text-gray-900">{t.name || "Untitled"}</td>
-                  <td className="px-4 py-2.5 text-muted-foreground">{t.owner?.email || "—"}</td>
+                  <td className="px-4 py-2.5 text-muted-foreground">{t.owner?.email || "-"}</td>
                   <td className="px-4 py-2.5">
                     <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full capitalize">{t.owner?.plan || "free"}</span>
                   </td>

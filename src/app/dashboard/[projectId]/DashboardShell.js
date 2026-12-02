@@ -39,7 +39,7 @@ const TOUR_STEPS = [
     tourId: "documents",
     icon: FileText,
     title: "Documents",
-    content: "This is where your bot learns — connect a website, PDF, spreadsheet, or your Shopify catalog.",
+    content: "This is where your bot learns - connect a website, PDF, spreadsheet, or your Shopify catalog.",
     access: "documents",
   },
   {
@@ -55,7 +55,7 @@ const TOUR_STEPS = [
     tourId: "flows",
     icon: GitBranch,
     title: "Flows",
-    content: "Build automated conversation flows — no code needed. Inside a flow, pick a node type from the panel on the right to add it, and click any node on the canvas to edit its settings.",
+    content: "Build automated conversation flows - no code needed. Inside a flow, pick a node type from the panel on the right to add it, and click any node on the canvas to edit its settings.",
     access: "flows",
   },
   {
@@ -71,7 +71,7 @@ const TOUR_STEPS = [
     tourId: "conversations",
     icon: Inbox,
     title: "Conversations",
-    content: "Every real customer conversation lands here — reply anytime.",
+    content: "Every real customer conversation lands here - reply anytime.",
     access: null,
   },
   {

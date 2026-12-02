@@ -361,7 +361,7 @@ export default function LeadsClient({ projectId, initialLeads, initialTotal, ini
                       <input type="checkbox" checked={selectedIds.has(lead.id)} onChange={() => toggleSelect(lead.id)} />
                     </td>
                     <td className="px-4 py-3 font-medium">
-                      {lead.name || <span className="text-muted-foreground">—</span>}
+                      {lead.name || <span className="text-muted-foreground">-</span>}
                       {/* Extra answers from a website flow form (city, budget, ...). */}
                       {lead.custom_fields && Object.keys(lead.custom_fields).length > 0 && (
                         <span className="block text-xs font-normal text-muted-foreground mt-0.5"
@@ -371,8 +371,8 @@ export default function LeadsClient({ projectId, initialLeads, initialTotal, ini
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">{lead.phone || '—'}</td>
-                    <td className="px-4 py-3">{lead.email || <span className="text-muted-foreground">—</span>}</td>
+                    <td className="px-4 py-3 font-mono text-xs">{lead.phone || '-'}</td>
+                    <td className="px-4 py-3">{lead.email || <span className="text-muted-foreground">-</span>}</td>
                     <td className="px-4 py-3">
                       <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${
                         isWhatsApp
@@ -440,7 +440,7 @@ export default function LeadsClient({ projectId, initialLeads, initialTotal, ini
                       </div>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground text-xs">
-                      {lead.last_seen_at ? new Date(lead.last_seen_at).toLocaleDateString() : '—'}
+                      {lead.last_seen_at ? new Date(lead.last_seen_at).toLocaleDateString() : '-'}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground text-xs">
                       {new Date(lead.created_at).toLocaleDateString()}

@@ -91,11 +91,11 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-2">7. Data Sharing</h2>
           <p>We do not sell your personal data. We share data only with:</p>
           <ul className="list-disc ml-5 mt-2 space-y-1">
-            <li><strong>OpenAI</strong> — message content is sent to OpenAI's API to generate AI responses</li>
-            <li><strong>Supabase</strong> — secure database storage</li>
-            <li><strong>Razorpay</strong> — payment processing</li>
-            <li><strong>Meta/WhatsApp</strong> — to send and receive WhatsApp messages via the Business API</li>
-            <li><strong>Legal authorities</strong> — when required by law</li>
+            <li><strong>OpenAI</strong> - message content is sent to OpenAI's API to generate AI responses</li>
+            <li><strong>Supabase</strong> - secure database storage</li>
+            <li><strong>Razorpay</strong> - payment processing</li>
+            <li><strong>Meta/WhatsApp</strong> - to send and receive WhatsApp messages via the Business API</li>
+            <li><strong>Legal authorities</strong> - when required by law</li>
           </ul>
         </section>
 

@@ -15,7 +15,7 @@ function money(currency, n) {
 }
 
 function pct(r) {
-  return r == null ? "—" : `${Number(r)}%`;
+  return r == null ? "-" : `${Number(r)}%`;
 }
 
 function formatDate(iso) {
@@ -72,7 +72,7 @@ export default function InvoiceView({ invoice }) {
 
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-gray-200 pb-4">
           <div className="min-w-0">
-            <p className="text-lg font-bold break-words">{s.legal_name || "—"}</p>
+            <p className="text-lg font-bold break-words">{s.legal_name || "-"}</p>
             {s.trade_name && s.trade_name !== s.legal_name && <p className="text-gray-600">{s.trade_name}</p>}
             {s.address && <p className="text-gray-600 whitespace-pre-line break-words">{s.address}</p>}
             {s.state && <p className="text-gray-600">State: {s.state}</p>}
@@ -96,7 +96,7 @@ export default function InvoiceView({ invoice }) {
           </div>
           <div className="sm:text-right">
             <p className="text-[11px] font-semibold uppercase text-gray-500">Place of supply</p>
-            <p>{inv.place_of_supply || "—"}</p>
+            <p>{inv.place_of_supply || "-"}</p>
             <p className="text-gray-600">{inv.fulfilment === "delivery" ? "Delivery" : "Pickup"}</p>
           </div>
         </div>

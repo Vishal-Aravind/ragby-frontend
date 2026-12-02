@@ -360,7 +360,7 @@ export default function CheckoutFlow({
 
     finish();
     if (r.status === 0) {
-      setSubmitErr({ text: "Network error. Check your connection and tap Try again — you won't be charged twice.", retry: true });
+      setSubmitErr({ text: "Network error. Check your connection and tap Try again - you won't be charged twice.", retry: true });
       return;
     }
     const code = errorCode(d);
@@ -368,14 +368,14 @@ export default function CheckoutFlow({
     switch (code) {
       case "price_changed":
         adoptQuote(detail.quote, checkout.coupon);
-        toast("Prices or offers changed — please check the total", { id: "price-changed" });
+        toast("Prices or offers changed - please check the total", { id: "price-changed" });
         return;
       case "coupon_invalid":
       case "offer_unavailable":
         setCheckout((s) => ({ ...s, coupon: null }));
         if (!adoptQuote(detail.quote, null)) runQuote(null);
         setCouponMessage({ tone: "error", text: detail.message || offerReasonText(detail.reason) });
-        toast("That offer couldn't be used — please check the new total", { id: "offer-changed" });
+        toast("That offer couldn't be used - please check the new total", { id: "offer-changed" });
         return;
       case "payment_in_progress":
         setInProgress({
