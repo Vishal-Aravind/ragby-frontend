@@ -17,7 +17,7 @@ const BACKEND = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL;
 // add/remove teammates or change roles, which is a privilege-escalation risk.
 const GRANTABLE_PERMISSIONS = [
   "documents", "integrations", "flows", "analytics",
-  "campaigns", "templates", "shop", "appointments", "events",
+  "campaigns", "templates", "shop", "appointments", "events", "reminders",
   "all_conversations", // not a tab: see canSeeChat in lib/supabase-api.js
 ];
 

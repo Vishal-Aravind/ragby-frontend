@@ -1,6 +1,6 @@
 import {
   FileText, Plug, Users, GitBranch, Inbox, BarChart2,
-  Megaphone, Sparkles, ShoppingBag, CalendarDays, CalendarRange, UserCog,
+  Megaphone, Sparkles, ShoppingBag, CalendarDays, CalendarRange, UserCog, BellRing,
 } from "lucide-react";
 
 // The one place a new tab gets added: one object here + one route folder.
@@ -19,5 +19,6 @@ export const TAB_CONFIG = [
   { key: "shop",          segment: "shop",          label: "Shop",          icon: ShoppingBag,   tourId: "shop" },
   { key: "appointments",  segment: "appointments",  label: "Appointments",  icon: CalendarDays },
   { key: "events",        segment: "events",        label: "Registrations", icon: CalendarRange },
+  { key: "reminders",     segment: "reminders",     label: "Reminders",     icon: BellRing },
   { key: "team",          segment: "team",          label: "Team",          icon: UserCog },
 ];

@@ -24,6 +24,7 @@ const PERMISSION_LABELS = {
   shop: 'Shop',
   appointments: 'Appointments',
   events: 'Registrations',
+  reminders: 'Reminders',
 }
 
 export default function TeamClient({ projectId, initialData }) {
