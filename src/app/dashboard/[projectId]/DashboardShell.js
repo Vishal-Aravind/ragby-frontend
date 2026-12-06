@@ -7,6 +7,7 @@ import { hasProjectTabAccess } from "@/lib/project-access";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import TabNav from "./TabNav";
+import AlertsButton from "@/components/AlertsButton";
 import { useRouter, usePathname } from "next/navigation";
 import { BUSINESS_TYPES, BUSINESS_TYPE_BY_KEY, getBusinessType } from "@/lib/business-types";
 import {
@@ -526,6 +527,9 @@ export default function DashboardShell({ project, children }) {
         <Button variant="ghost" size="sm" className="hidden md:inline-flex gap-1.5 text-muted-foreground" onClick={restartTour}>
           <Sparkles size={13} />Tour
         </Button>
+        <div className="ml-auto">
+          <AlertsButton projectId={project.id} />
+        </div>
       </div>
 
       {/* ── Phone: the sidebar opens as a drawer ── */}
