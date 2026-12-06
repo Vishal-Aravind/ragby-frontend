@@ -7,11 +7,11 @@ import { hasProjectTabAccess } from "@/lib/project-access";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import TabNav from "./TabNav";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { BUSINESS_TYPES, BUSINESS_TYPE_BY_KEY, getBusinessType } from "@/lib/business-types";
 import {
   FileText, Plug, GitBranch, ShoppingBag, Inbox, BarChart2, PartyPopper,
-  Sparkles, X, ArrowRight, Pencil, Camera,
+  Sparkles, X, ArrowRight, Pencil, Camera, Menu,
 } from "lucide-react";
 
 // Same bounds as the create-project form (src/app/dashboard/new/page.js) —
@@ -201,6 +201,9 @@ export default function DashboardShell({ project, children }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.localStorage.getItem(tourSeenKey)) return;
+    // On a phone the tabs are inside the closed menu drawer, so the tour has
+    // nothing to point at. It still runs on their first desktop visit.
+    if (window.matchMedia("(max-width: 767px)").matches) return;
     // Short delay so the tab panel has actually rendered before the first
     // spotlight target is measured — an instant tour on mount can spotlight
     // the wrong position if layout hasn't settled yet.
@@ -389,6 +392,53 @@ export default function DashboardShell({ project, children }) {
     }
   };
 
+  // Closes the phone menu after a tab is picked.
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  // Makes the dashboard installable as a phone app (see public/sw.js).
+  useEffect(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }, []);
+
+  const navBody = (
+    <>
+      {/* Business type — auto-saves on change. Settings, owner/admin only. */}
+      {isOwnerOrAdmin && (
+        <div className="space-y-1">
+          <select
+            value={businessType}
+            onChange={(e) => saveBusinessType(e.target.value)}
+            disabled={savingDomain}
+            className="w-full border rounded-lg px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 text-gray-700 disabled:opacity-60 cursor-pointer"
+          >
+            {!businessType && <option value="">Pick your business type</option>}
+            {BUSINESS_TYPES.map((t) => (
+              <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>
+            ))}
+          </select>
+          {pickingCustom && (
+            <input
+              type="text"
+              placeholder="What is your business? e.g. Real estate"
+              value={customDomain}
+              disabled={savingDomain}
+              onChange={(e) => setCustomDomain(e.target.value)}
+              onBlur={handleCustomDomainSave}
+              onKeyDown={(e) => e.key === "Enter" && e.target.blur()}
+              className="w-full border rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-60"
+            />
+          )}
+          {savingDomain && <span className="text-xs text-muted-foreground">Saving...</span>}
+          {domainSaved && <span className="text-xs text-emerald-600 font-medium">✓ Saved</span>}
+        </div>
+      )}
+
+      <TabNav project={project} />
+    </>
+  );
+
   return (
     <div className="space-y-6">
       <Joyride
@@ -473,47 +523,32 @@ export default function DashboardShell({ project, children }) {
             )}
           </h1>
         )}
-        <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={restartTour}>
+        <Button variant="ghost" size="sm" className="hidden md:inline-flex gap-1.5 text-muted-foreground" onClick={restartTour}>
           <Sparkles size={13} />Tour
         </Button>
       </div>
 
-      <div className="flex gap-6 items-start">
-        {/* ── Vertical tab sidebar ── */}
-        <nav className="w-56 shrink-0 space-y-4">
-          {/* Business type — auto-saves on change. Settings, owner/admin only. */}
-          {isOwnerOrAdmin && (
-            <div className="space-y-1">
-              <select
-                value={businessType}
-                onChange={(e) => saveBusinessType(e.target.value)}
-                disabled={savingDomain}
-                className="w-full border rounded-lg px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 text-gray-700 disabled:opacity-60 cursor-pointer"
-              >
-                {!businessType && <option value="">Pick your business type</option>}
-                {BUSINESS_TYPES.map((t) => (
-                  <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>
-                ))}
-              </select>
-              {pickingCustom && (
-                <input
-                  type="text"
-                  placeholder="What is your business? e.g. Real estate"
-                  value={customDomain}
-                  disabled={savingDomain}
-                  onChange={(e) => setCustomDomain(e.target.value)}
-                  onBlur={handleCustomDomainSave}
-                  onKeyDown={(e) => e.key === "Enter" && e.target.blur()}
-                  className="w-full border rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:opacity-60"
-                />
-              )}
-              {savingDomain && <span className="text-xs text-muted-foreground">Saving...</span>}
-              {domainSaved && <span className="text-xs text-emerald-600 font-medium">✓ Saved</span>}
+      {/* ── Phone: the sidebar opens as a drawer ── */}
+      <div className="md:hidden">
+        <button onClick={() => setMenuOpen(true)} className="flex items-center gap-2 border rounded-lg px-3 py-2 text-sm bg-white">
+          <Menu size={16} /> Menu
+        </button>
+      </div>
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
+          <div className="absolute left-0 top-0 h-full w-72 max-w-[85%] bg-white p-4 overflow-y-auto space-y-4 shadow-xl">
+            <div className="flex justify-end">
+              <button onClick={() => setMenuOpen(false)} className="p-1 text-muted-foreground" aria-label="Close menu"><X size={18} /></button>
             </div>
-          )}
+            {navBody}
+          </div>
+        </div>
+      )}
 
-          <TabNav project={project} />
-        </nav>
+      <div className="flex gap-6 items-start">
+        {/* ── Vertical tab sidebar (desktop) ── */}
+        <nav className="hidden md:block w-56 shrink-0 space-y-4">{navBody}</nav>
 
         {/* ── Tab content ── */}
         <div className="flex-1 min-w-0">{children}</div>

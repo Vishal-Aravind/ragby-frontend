@@ -5,6 +5,13 @@ import Script from "next/script";
 export const metadata = {
   title: "Askzavo",
   description: "Take orders and bookings on WhatsApp - without the commission.",
+  // iPhone "Add to Home Screen" reads these, not the web manifest.
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Zavo", statusBarStyle: "default" },
+};
+
+export const viewport = {
+  themeColor: "#4f46e5",
 };
 
 export default function RootLayout({ children }) {

@@ -30,7 +30,8 @@ export default function ContactDetails({ chatId, onClose }) {
   const row = { display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#1f2937", margin: "0 0 8px", wordBreak: "break-word" };
 
   return (
-    <div style={{ width: 280, flexShrink: 0, borderLeft: "1px solid #e2e8f0", background: "#f8fafc", display: "flex", flexDirection: "column" }}>
+    // Phone: full-screen panel over the chat (it has its own close button).
+    <div className="fixed inset-0 z-50 w-full md:static md:inset-auto md:z-auto md:w-[280px]" style={{ flexShrink: 0, borderLeft: "1px solid #e2e8f0", background: "#f8fafc", display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "12px 14px", borderBottom: "1px solid #e2e8f0", background: "white", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Details</span>
         <div style={{ display: "flex", gap: 6 }}>

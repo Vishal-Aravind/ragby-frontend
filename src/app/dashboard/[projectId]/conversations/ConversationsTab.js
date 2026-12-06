@@ -269,7 +269,8 @@ export default function ConversationsTab({ projectId }) {
     <div style={{ display: "flex", height: "calc(100vh - 120px)", border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden", background: "white" }}>
 
       {/* ── Left: chat list ── */}
-      <div style={{ width: 320, borderRight: "1px solid #e2e8f0", display: "flex", flexDirection: "column", flexShrink: 0 }}>
+      {/* Phone: the list and the open chat each take the full width, one at a time. */}
+      <div className={`${selected ? "hidden md:flex" : "flex"} w-full md:w-80`} style={{ borderRight: "1px solid #e2e8f0", flexDirection: "column", flexShrink: 0 }}>
 
         {/* Header */}
         <div style={{ padding: "16px 16px 12px", borderBottom: "1px solid #f1f5f9" }}>
@@ -665,7 +666,7 @@ export default function ConversationsTab({ projectId }) {
         {showDetails && <ContactDetails key={selected.id} chatId={selected.id} onClose={() => setShowDetails(false)} />}
         </>
       ) : (
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#f8fafc" }}>
+        <div className="hidden md:flex" style={{ flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#f8fafc" }}>
           <div style={{ textAlign: "center" }}>
             <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#dbeafe", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
               <MessageSquare size={28} color="#3b82f6" />
