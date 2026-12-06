@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { getProjectRole, getProjectAccess } from "@/lib/supabase-api";
+import { BUSINESS_TYPE_BY_KEY } from "@/lib/business-types";
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -48,7 +49,7 @@ export async function GET(req, { params }) {
 
   const { data, error } = await supabaseAdmin
     .from("projects")
-    .select("id, name, domain, user_id, logo_url, brand_color, allowed_domains")
+    .select("id, name, domain, business_type, user_id, logo_url, brand_color, allowed_domains")
     .eq("id", projectId)
     .single();
 
@@ -89,6 +90,7 @@ export async function PATCH(req, { params }) {
   const EDITABLE_FIELDS = [
     "name",
     "domain",
+    "business_type",
     "brand_color",
     "logo_url",
     "allowed_domains",
@@ -109,6 +111,9 @@ export async function PATCH(req, { params }) {
       return NextResponse.json({ error: "Project name must be 100 characters or fewer." }, { status: 400 });
     }
     update.name = trimmed;
+  }
+  if ("business_type" in update && update.business_type !== null && !BUSINESS_TYPE_BY_KEY[update.business_type]) {
+    return NextResponse.json({ error: "Unknown business type." }, { status: 400 });
   }
   if ("domain" in update && typeof update.domain === "string" && update.domain.length > 60) {
     return NextResponse.json({ error: "Domain must be 60 characters or fewer." }, { status: 400 });

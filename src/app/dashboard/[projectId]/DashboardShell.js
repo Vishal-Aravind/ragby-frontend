@@ -7,6 +7,8 @@ import { hasProjectTabAccess } from "@/lib/project-access";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import TabNav from "./TabNav";
+import { useRouter } from "next/navigation";
+import { BUSINESS_TYPES, BUSINESS_TYPE_BY_KEY, getBusinessType } from "@/lib/business-types";
 import {
   FileText, Plug, GitBranch, ShoppingBag, Inbox, BarChart2, PartyPopper,
   Sparkles, X, ArrowRight, Pencil, Camera,
@@ -158,16 +160,6 @@ const TOUR_STYLES = {
   },
 };
 
-const DOMAINS = [
-  "Healthcare",
-  "Insurance",
-  "Sales",
-  "Finance",
-  "Legal",
-  "Education",
-  "Other",
-];
-
 export default function DashboardShell({ project, children }) {
   // --------------------------------------------------
   // GUIDED TOUR
@@ -177,7 +169,12 @@ export default function DashboardShell({ project, children }) {
   // can't see. All targets are on TabNav's own buttons, never on tab
   // content, so this stays correct across route navigations.
   const tourSteps = useMemo(
-    () => TOUR_STEPS.filter((s) => !s.access || hasProjectTabAccess(project, s.access)),
+    () => {
+      // Tabs folded under "More" have no button to point at.
+      const main = getBusinessType(project)?.mainTabs;
+      return TOUR_STEPS.filter((s) => !s.access || hasProjectTabAccess(project, s.access))
+        .filter((s) => !main || !s.access || s.access === "integrations" || main.includes(s.access));
+    },
     [project]
   );
   const [runTour, setRunTour] = useState(false);
@@ -230,64 +227,57 @@ export default function DashboardShell({ project, children }) {
   const isOwnerOrAdmin = (project.myRole || "owner") === "owner" || (project.myRole || "owner") === "admin";
 
   // --------------------------------------------------
-  // DOMAIN — auto-saves on change
+  // BUSINESS TYPE — auto-saves on change. Sets the AI's domain too; for
+  // "Other" the merchant types what the business is instead.
   // --------------------------------------------------
+  const router = useRouter();
+  const [businessType, setBusinessType] = useState(project.business_type || "");
   const [domain, setDomain] = useState(project.domain || "");
   const [savingDomain, setSavingDomain] = useState(false);
   const [domainSaved, setDomainSaved] = useState(false);
-  // "Other" was being saved to the database and into the AI's system
-  // prompt as the literal string "Other" -- meaningless to the model and
-  // to anyone reading the project's settings later. It must resolve to
-  // whatever the merchant actually types, same as the create-project form
-  // already does.
-  const KNOWN_DOMAINS = DOMAINS.filter((d) => d !== "Other");
-  const isCustomDomain = (value) => !!value && !KNOWN_DOMAINS.includes(value);
-  const [customDomain, setCustomDomain] = useState(isCustomDomain(domain) ? domain : "");
-  // Stays true after a successful save so the typed value keeps showing
-  // instead of collapsing back to a bare "Other" the moment focus leaves
-  // the box — that hid what had just been saved with no way to see or
-  // edit it again short of retyping from scratch.
-  const [pickingCustom, setPickingCustom] = useState(isCustomDomain(domain));
+  const knownDomains = BUSINESS_TYPES.map((t) => t.domain).filter(Boolean);
+  const [customDomain, setCustomDomain] = useState(knownDomains.includes(domain) ? "" : domain);
+  const pickingCustom = businessType === "other";
 
-  const saveDomain = async (value) => {
-    setDomain(value);
+  const patchProject = async (body) => {
     setSavingDomain(true);
     setDomainSaved(false);
     try {
-      await fetch(`/api/projects/${project.id}`, {
+      const res = await fetch(`/api/projects/${project.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ domain: value }),
+        body: JSON.stringify(body),
       });
+      if (!res.ok) throw new Error();
       setDomainSaved(true);
       setTimeout(() => setDomainSaved(false), 2000);
+      return true;
+    } catch {
+      toast.error("Could not save. Try again.");
+      return false;
     } finally {
       setSavingDomain(false);
     }
   };
 
-  const handleDomainChange = (value) => {
-    if (value === "Other") {
-      setPickingCustom(true);
-      return;
+  const saveBusinessType = async (key) => {
+    const type = BUSINESS_TYPE_BY_KEY[key];
+    if (!type) return;
+    const body = { business_type: key };
+    if (type.domain) body.domain = type.domain;
+    if (await patchProject(body)) {
+      setBusinessType(key);
+      if (type.domain) setDomain(type.domain);
+      // The sidebar and the Home checklist both depend on the type.
+      router.refresh();
     }
-    setPickingCustom(false);
-    saveDomain(value);
   };
 
-  const handleCustomDomainSave = () => {
+  const handleCustomDomainSave = async () => {
     const trimmed = customDomain.trim();
-    if (!trimmed) {
-      // Nothing typed — there's no meaningful domain to save, so don't
-      // silently persist "Other" or leave the dropdown stuck on it.
-      setPickingCustom(false);
-      setCustomDomain("");
-      return;
-    }
-    saveDomain(trimmed);
+    if (!trimmed || trimmed === domain) return;
+    if (await patchProject({ domain: trimmed })) setDomain(trimmed);
   };
-
-  const domainSelectValue = pickingCustom ? "Other" : KNOWN_DOMAINS.includes(domain) ? domain : "";
 
   // --------------------------------------------------
   // PROJECT NAME — auto-created with a default (see dashboard/page.js),
@@ -491,25 +481,24 @@ export default function DashboardShell({ project, children }) {
       <div className="flex gap-6 items-start">
         {/* ── Vertical tab sidebar ── */}
         <nav className="w-56 shrink-0 space-y-4">
-          {/* Domain selector — auto-saves on change. Settings, owner/admin only. */}
+          {/* Business type — auto-saves on change. Settings, owner/admin only. */}
           {isOwnerOrAdmin && (
             <div className="space-y-1">
               <select
-                value={domainSelectValue}
-                onChange={(e) => handleDomainChange(e.target.value)}
+                value={businessType}
+                onChange={(e) => saveBusinessType(e.target.value)}
                 disabled={savingDomain}
                 className="w-full border rounded-lg px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 text-gray-700 disabled:opacity-60 cursor-pointer"
               >
-                <option value="">No domain</option>
-                {DOMAINS.map((d) => (
-                  <option key={d} value={d}>{d}</option>
+                {!businessType && <option value="">Pick your business type</option>}
+                {BUSINESS_TYPES.map((t) => (
+                  <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>
                 ))}
               </select>
               {pickingCustom && (
                 <input
-                  autoFocus
                   type="text"
-                  placeholder="e.g. Real Estate"
+                  placeholder="What is your business? e.g. Real estate"
                   value={customDomain}
                   disabled={savingDomain}
                   onChange={(e) => setCustomDomain(e.target.value)}

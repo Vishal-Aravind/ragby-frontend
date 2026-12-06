@@ -183,25 +183,35 @@ function webStarterGraph() {
   };
 }
 
-function starterGraph() {
+// The first button depends on the business type (see lib/business-types.js
+// `starter`): a restaurant's customers want the menu, a clinic's want to book.
+const STARTER_ACTIONS = {
+  shop: { label: "Order now", type: "message_shop" },
+  booking: { label: "Book now", type: "message_booking" },
+  event: { label: "Events", type: "message_event" },
+};
+
+function starterGraph(starter) {
   const startId = "local_start";
   const menuId = "local_menu";
   const humanId = "local_human";
   const aiId = "local_ai";
+  const actionId = "local_action";
+  const action = STARTER_ACTIONS[starter];
   const now = Date.now();
+  const node = (id, x, y, raw) => ({ id, type: "flowNode", position: { x, y }, dragHandle: ".drag-handle", raw });
+  const buttons = [...(action ? [{ label: action.label }] : []), { label: "Ask a question" }, { label: "Talk to a human" }];
   return {
     nodes: [
-      { id: startId, type: "flowNode", position: { x: 80, y: 140 }, dragHandle: ".drag-handle",
-        raw: { type: "message", content: { body: "👋 Hi! How can I help you today?" }, is_start: true } },
-      { id: menuId, type: "flowNode", position: { x: 400, y: 140 }, dragHandle: ".drag-handle",
-        raw: { type: "message_buttons", content: { body: "Choose an option:", buttons: [{ label: "Talk to a human" }, { label: "Ask a question" }] }, is_start: false } },
-      { id: humanId, type: "flowNode", position: { x: 720, y: 40 }, dragHandle: ".drag-handle",
-        raw: { type: "talk_to_human", content: emptyContentFor("talk_to_human"), is_start: false } },
-      { id: aiId, type: "flowNode", position: { x: 720, y: 240 }, dragHandle: ".drag-handle",
-        raw: { type: "ask_a_question", content: emptyContentFor("ask_a_question"), is_start: false } },
+      node(startId, 80, 140, { type: "message", content: { body: "👋 Hi! How can I help you today?" }, is_start: true }),
+      node(menuId, 400, 140, { type: "message_buttons", content: { body: "Choose an option:", buttons }, is_start: false }),
+      ...(action ? [node(actionId, 720, -80, { type: action.type, content: emptyContentFor(action.type), is_start: false })] : []),
+      node(humanId, 720, 140, { type: "talk_to_human", content: emptyContentFor("talk_to_human"), is_start: false }),
+      node(aiId, 720, 360, { type: "ask_a_question", content: emptyContentFor("ask_a_question"), is_start: false }),
     ],
     edges: [
       { id: `e_${now}_1`, source: startId, target: menuId, sourceHandle: "next" },
+      ...(action ? [{ id: `e_${now}_4`, source: menuId, target: actionId, sourceHandle: toId(action.label) }] : []),
       { id: `e_${now}_2`, source: menuId, target: humanId, sourceHandle: toId("Talk to a human") },
       { id: `e_${now}_3`, source: menuId, target: aiId, sourceHandle: toId("Ask a question") },
     ],
@@ -211,7 +221,7 @@ function starterGraph() {
 // ─────────────────────────────────────────────────────────
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────
-export default function FlowsTab({ projectId }) {
+export default function FlowsTab({ projectId, starter = null }) {
   const [flows, setFlows]               = useState([]);
   const [catalogs, setCatalogs]         = useState([]);
   const [events, setEvents]             = useState([]);
@@ -562,7 +572,7 @@ export default function FlowsTab({ projectId }) {
   // blank canvas — research on flow-builder onboarding consistently flags
   // the blank canvas as where first-time users disengage.
   const seedStarterTemplate = (channel = "whatsapp") => {
-    const { nodes, edges } = channel === "web" ? webStarterGraph() : starterGraph();
+    const { nodes, edges } = channel === "web" ? webStarterGraph() : starterGraph(starter);
     const rfN = nodes.map(n => ({
       id: n.id, type: "flowNode", position: n.position, dragHandle: ".drag-handle",
       data: buildNodeData({ id: n.id, ...n.raw }, channel),

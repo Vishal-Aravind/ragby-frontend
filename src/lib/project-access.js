@@ -4,7 +4,7 @@
 //   - team: owner/admin only, NOT a myPermissions key
 //   - everything else: owner/admin, or an explicit myPermissions entry
 const ALWAYS_ALLOWED = new Set(["leads", "conversations"]);
-const OWNER_ADMIN_ONLY = new Set(["team"]);
+const OWNER_ADMIN_ONLY = new Set(["team", "home"]);
 
 export const ROLE_RANK = { agent: 1, admin: 2, owner: 3 };
 
@@ -32,5 +32,6 @@ export function hasProjectTabAccess(project, tabKey) {
 }
 
 export function getDefaultTabSegment(project) {
+  if (hasProjectTabAccess(project, "home")) return "home";
   return hasProjectTabAccess(project, "documents") ? "documents" : "conversations";
 }
