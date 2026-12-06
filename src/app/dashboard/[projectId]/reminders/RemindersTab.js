@@ -33,10 +33,20 @@ const WINBACK_CHOICES = [
   ['', "Don't follow up"], ['15', 'After 15 days'], ['30', 'After 1 month'],
   ['60', 'After 2 months'], ['90', 'After 3 months'], ['180', 'After 6 months'],
 ]
-const TEMPLATE_NAMES = {
-  service_due_reminder: '"Service Due Reminder"',
-  plan_renewal_reminder: '"Plan Renewal Reminder"',
-  plan_comeback: '"Plan Come-back Follow-up"',
+// An approved template's buttons are fixed, so each "Not now" / "Stop"
+// combination is its own template. Mirrors template_library.reminder_template.
+function reminderTemplate(kind, notNow, stop) {
+  if (kind === 'service') return stop ? 'service_due_reminder' : 'service_due_basic'
+  if (kind === 'comeback') return stop ? 'plan_comeback' : 'plan_comeback_basic'
+  if (notNow) return stop ? 'plan_renewal_reminder' : 'plan_renewal_notnow'
+  return stop ? 'amc_renewal_reminder' : 'plan_renewal_basic'
+}
+function templatesFor(p) {
+  return [
+    p.service_interval_days && reminderTemplate('service', false, p.show_stop),
+    p.contract_days && reminderTemplate('renewal', p.show_not_now, p.show_stop),
+    p.contract_days && p.winback_days && reminderTemplate('comeback', false, p.show_stop),
+  ].filter(Boolean)
 }
 
 // Months are what merchants think in; the backend stores days.
@@ -146,7 +156,7 @@ function yearlyReminderCost(p) {
   return (services + renewals) * perMessageInr('UTILITY')
 }
 
-const EMPTY_PLAN = { name: '', serviceMonths: '3', contractMonths: '12', renewal_price: '', appointment_service_id: '', service_offsets: '7, 1, -3', renewal_offsets: '30, 7, 1, -3', switch_plan_ids: [], winback_days: '', sorry_message: '' }
+const EMPTY_PLAN = { name: '', serviceMonths: '3', contractMonths: '12', renewal_price: '', appointment_service_id: '', service_offsets: '7, 1, -3', renewal_offsets: '30, 7, 1, -3', switch_plan_ids: [], winback_days: '', sorry_message: '', show_not_now: false, show_stop: false }
 const EMPTY_CUSTOMER = { customer_name: '', customer_phone: '', item_note: '', plan_id: '', start_date: '', last_service_date: '', next_service_date: '', contract_end_date: '', notes: '' }
 
 export default function RemindersTab({ project }) {
@@ -224,6 +234,8 @@ export default function RemindersTab({ project }) {
     switch_plan_ids: p.switch_plan_ids || [],
     winback_days: p.winback_days ? String(p.winback_days) : '',
     sorry_message: p.sorry_message || '',
+    show_not_now: !!p.show_not_now,
+    show_stop: !!p.show_stop,
   })
 
   const savePlan = async () => {
@@ -242,6 +254,8 @@ export default function RemindersTab({ project }) {
       switch_plan_ids: contractMonths > 0 ? f.switch_plan_ids : [],
       winback_days: contractMonths > 0 && f.winback_days ? Number(f.winback_days) : null,
       sorry_message: f.sorry_message.trim() || null,
+      show_not_now: contractMonths > 0 && f.show_not_now,
+      show_stop: f.show_stop,
     }
     if (!body.name) return toast.error('Give the plan a name.')
     if (!body.service_interval_days && !body.contract_days) return toast.error('Set how often it renews, a service interval, or both.')
@@ -334,12 +348,27 @@ export default function RemindersTab({ project }) {
     setBusy(null)
   }
 
-  const neededTemplates = [
-    plans.some(p => p.is_active && p.service_interval_days) && 'service_due_reminder',
-    plans.some(p => p.is_active && p.contract_days) && 'plan_renewal_reminder',
-    plans.some(p => p.is_active && p.contract_days && p.winback_days) && 'plan_comeback',
-  ].filter(Boolean)
-  const missingTemplates = templateStatus ? neededTemplates.filter(n => templateStatus[n] !== 'APPROVED') : []
+  const neededTemplates = [...new Set(plans.filter(p => p.is_active).flatMap(templatesFor))]
+  const missingTemplates = templateStatus ? neededTemplates.filter(n => !templateStatus[n]) : []
+  const pendingTemplates = templateStatus ? neededTemplates.filter(n => templateStatus[n] && templateStatus[n] !== 'APPROVED') : []
+
+  const addTemplates = async () => {
+    setBusy('templates')
+    let failed = null
+    for (const name of missingTemplates) {
+      const res = await fetch('/api/template-library/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId, template_id: name }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok || data.status === 'exists') setTemplateStatus(s => ({ ...s, [name]: s?.[name] || 'PENDING' }))
+      else failed = data.error === 'WhatsApp not connected' ? 'Connect WhatsApp in Integrations first.' : (data.error || 'Could not add the messages. Try again.')
+    }
+    if (failed) toast.error(failed)
+    else toast.success('Sent to WhatsApp for approval. Usually approved within minutes to a few hours.')
+    setBusy(null)
+  }
 
   if (loading) return <div className="p-6 text-sm text-muted-foreground">Loading reminders...</div>
 
@@ -357,13 +386,20 @@ export default function RemindersTab({ project }) {
 
       {loadError && <div className="border border-red-200 bg-red-50 text-red-700 text-sm rounded-lg p-3">{loadError}</div>}
 
-      {missingTemplates.length > 0 && (
+      {(missingTemplates.length > 0 || pendingTemplates.length > 0) && (
         <div className="border border-amber-200 bg-amber-50 text-amber-800 text-sm rounded-lg p-3 flex gap-2">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-          <div>
-            Add {missingTemplates.map(n => TEMPLATE_NAMES[n]).join(' and ')} from the{' '}
-            <Link href={`/dashboard/${projectId}/templates`} className="underline font-medium">Templates</Link> library and wait for WhatsApp to approve {missingTemplates.length > 1 ? 'them' : 'it'}.
-            Until then, reminders only reach customers who messaged you in the last 24 hours.
+          <div className="space-y-2">
+            {missingTemplates.length > 0 ? (
+              <p>Your plans need {missingTemplates.length} reminder message{missingTemplates.length === 1 ? '' : 's'} approved by WhatsApp. Until then, reminders only reach customers who messaged you in the last 24 hours.</p>
+            ) : (
+              <p>Waiting for WhatsApp to approve your reminder messages (usually minutes to a few hours). See <Link href={`/dashboard/${projectId}/templates`} className="underline font-medium">Templates</Link>.</p>
+            )}
+            {missingTemplates.length > 0 && canManagePlans && (
+              <button onClick={addTemplates} disabled={busy === 'templates'} className="text-xs px-3 py-1.5 rounded-lg bg-amber-600 text-white disabled:opacity-60">
+                {busy === 'templates' ? 'Adding...' : 'Add them now'}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -408,7 +444,7 @@ export default function RemindersTab({ project }) {
               <label className="text-xs space-y-1"><span>Price (₹)</span>
                 <input type="number" min="0" className={input} value={planForm.renewal_price} onChange={e => setPlanForm({ ...planForm, renewal_price: e.target.value })} placeholder="2500" /></label>
               {parseInt(planForm.contractMonths, 10) > 0 && (
-                <label className="text-xs space-y-1"><span>If they tap "Not now", follow up once</span>
+                <label className="text-xs space-y-1"><span>If they don't renew, follow up once</span>
                   <select className={input} value={planForm.winback_days} onChange={e => setPlanForm({ ...planForm, winback_days: e.target.value })}>
                     {WINBACK_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
@@ -431,6 +467,21 @@ export default function RemindersTab({ project }) {
                   </div>
                 </div>
               )}
+              <div className="text-xs space-y-1 md:col-span-2">
+                <span>Extra buttons on the reminder</span>
+                <div className="flex flex-wrap gap-2">
+                  {parseInt(planForm.contractMonths, 10) > 0 && (
+                    <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 bg-white cursor-pointer">
+                      <input type="checkbox" checked={planForm.show_not_now} onChange={e => setPlanForm({ ...planForm, show_not_now: e.target.checked })} />
+                      "Not now" <span className="text-muted-foreground">sends a polite reply, no more reminders this time</span>
+                    </label>
+                  )}
+                  <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 bg-white cursor-pointer">
+                    <input type="checkbox" checked={planForm.show_stop} onChange={e => setPlanForm({ ...planForm, show_stop: e.target.checked })} />
+                    "Stop" <span className="text-muted-foreground">never message them again (fewer blocks)</span>
+                  </label>
+                </div>
+              </div>
               {parseInt(planForm.serviceMonths, 10) > 0 && (
                 <label className="text-xs space-y-1 md:col-span-2"><span>Booking service for "Book visit" (from Appointments)</span>
                   <select className={input} value={planForm.appointment_service_id} onChange={e => setPlanForm({ ...planForm, appointment_service_id: e.target.value })}>
@@ -446,8 +497,10 @@ export default function RemindersTab({ project }) {
                   <input className={input} value={planForm.service_offsets} onChange={e => setPlanForm({ ...planForm, service_offsets: e.target.value })} /></label>
                 <label className="space-y-1"><span>Renewal reminders (days before the plan ends)</span>
                   <input className={input} value={planForm.renewal_offsets} onChange={e => setPlanForm({ ...planForm, renewal_offsets: e.target.value })} /></label>
-                <label className="space-y-1 md:col-span-2"><span>Reply when they tap "Not now" (empty = a friendly default)</span>
-                  <input className={input} maxLength={500} value={planForm.sorry_message} onChange={e => setPlanForm({ ...planForm, sorry_message: e.target.value })} placeholder="No problem! We'll miss you 🙏 Whenever you're ready, just message us here." /></label>
+                {planForm.show_not_now && (
+                  <label className="space-y-1 md:col-span-2"><span>Reply when they tap "Not now" (empty = a friendly default)</span>
+                    <input className={input} maxLength={500} value={planForm.sorry_message} onChange={e => setPlanForm({ ...planForm, sorry_message: e.target.value })} placeholder="No problem! We'll miss you 🙏 Whenever you're ready, just message us here." /></label>
+                )}
               </div>
             </details>
             <div className="flex gap-2">
