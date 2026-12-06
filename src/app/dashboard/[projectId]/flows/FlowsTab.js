@@ -183,37 +183,30 @@ function webStarterGraph() {
   };
 }
 
-// The first button depends on the business type (see lib/business-types.js
-// `starter`): a restaurant's customers want the menu, a clinic's want to book.
-const STARTER_ACTIONS = {
-  shop: { label: "Order now", type: "message_shop" },
-  booking: { label: "Book now", type: "message_booking" },
-  event: { label: "Events", type: "message_event" },
-};
-
 function starterGraph(starter) {
+  // `starter` comes from lib/business-types.js starterFlowFor().
   const startId = "local_start";
   const menuId = "local_menu";
   const humanId = "local_human";
   const aiId = "local_ai";
   const actionId = "local_action";
-  const action = STARTER_ACTIONS[starter];
+  const action = starter?.action || null;
   const now = Date.now();
   const node = (id, x, y, raw) => ({ id, type: "flowNode", position: { x, y }, dragHandle: ".drag-handle", raw });
-  const buttons = [...(action ? [{ label: action.label }] : []), { label: "Ask a question" }, { label: "Talk to a human" }];
+  const buttons = [...(action ? [{ label: action.label }] : []), { label: "❓ Ask a question" }, { label: "📞 Talk to us" }];
   return {
     nodes: [
-      node(startId, 80, 140, { type: "message", content: { body: "👋 Hi! How can I help you today?" }, is_start: true }),
-      node(menuId, 400, 140, { type: "message_buttons", content: { body: "Choose an option:", buttons }, is_start: false }),
-      ...(action ? [node(actionId, 720, -80, { type: action.type, content: emptyContentFor(action.type), is_start: false })] : []),
+      node(startId, 80, 140, { type: "message", content: { body: starter?.welcome || "👋 Hi! How can I help you today?" }, is_start: true }),
+      node(menuId, 400, 140, { type: "message_buttons", content: { body: "What would you like to do?", buttons }, is_start: false }),
+      ...(action ? [node(actionId, 720, -80, { type: action.type, content: { ...emptyContentFor(action.type), ...action.content }, is_start: false })] : []),
       node(humanId, 720, 140, { type: "talk_to_human", content: emptyContentFor("talk_to_human"), is_start: false }),
       node(aiId, 720, 360, { type: "ask_a_question", content: emptyContentFor("ask_a_question"), is_start: false }),
     ],
     edges: [
       { id: `e_${now}_1`, source: startId, target: menuId, sourceHandle: "next" },
       ...(action ? [{ id: `e_${now}_4`, source: menuId, target: actionId, sourceHandle: toId(action.label) }] : []),
-      { id: `e_${now}_2`, source: menuId, target: humanId, sourceHandle: toId("Talk to a human") },
-      { id: `e_${now}_3`, source: menuId, target: aiId, sourceHandle: toId("Ask a question") },
+      { id: `e_${now}_2`, source: menuId, target: humanId, sourceHandle: toId("📞 Talk to us") },
+      { id: `e_${now}_3`, source: menuId, target: aiId, sourceHandle: toId("❓ Ask a question") },
     ],
   };
 }
