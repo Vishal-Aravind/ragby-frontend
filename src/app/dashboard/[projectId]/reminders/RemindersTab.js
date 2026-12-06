@@ -8,6 +8,7 @@ import { perMessageInr, formatInr } from '@/lib/whatsapp-pricing'
 
 const VIEWS = [
   { key: 'all', label: 'All' },
+  { key: 'month', label: 'To pay this month' },
   { key: 'due', label: 'Due this week' },
   { key: 'overdue', label: 'Overdue' },
   { key: 'renewals', label: 'Renewals (30 days)' },
@@ -22,7 +23,20 @@ const EVENT_LABELS = {
   renewed: 'Renewed',
   opted_out: 'Turned off reminders',
   handoff: 'Asked to talk to you',
-  expired: 'Contract expired',
+  expired: 'Plan expired',
+  declined: 'Said "Not now"',
+  winback_sent: 'Follow-up sent',
+  packs_offered: 'Shown plan options',
+}
+
+const WINBACK_CHOICES = [
+  ['', "Don't follow up"], ['15', 'After 15 days'], ['30', 'After 1 month'],
+  ['60', 'After 2 months'], ['90', 'After 3 months'], ['180', 'After 6 months'],
+]
+const TEMPLATE_NAMES = {
+  service_due_reminder: '"Service Due Reminder"',
+  plan_renewal_reminder: '"Plan Renewal Reminder"',
+  plan_comeback: '"Plan Come-back Follow-up"',
 }
 
 // Months are what merchants think in; the backend stores days.
@@ -132,7 +146,7 @@ function yearlyReminderCost(p) {
   return (services + renewals) * perMessageInr('UTILITY')
 }
 
-const EMPTY_PLAN = { name: '', serviceMonths: '3', contractMonths: '12', renewal_price: '', appointment_service_id: '', service_offsets: '7, 1, -3', renewal_offsets: '30, 7, 1, -3' }
+const EMPTY_PLAN = { name: '', serviceMonths: '3', contractMonths: '12', renewal_price: '', appointment_service_id: '', service_offsets: '7, 1, -3', renewal_offsets: '30, 7, 1, -3', switch_plan_ids: [], winback_days: '', sorry_message: '' }
 const EMPTY_CUSTOMER = { customer_name: '', customer_phone: '', item_note: '', plan_id: '', start_date: '', last_service_date: '', next_service_date: '', contract_end_date: '', notes: '' }
 
 export default function RemindersTab({ project }) {
@@ -144,7 +158,8 @@ export default function RemindersTab({ project }) {
   const [summary, setSummary] = useState(null)
   const [services, setServices] = useState([])
   const [templateStatus, setTemplateStatus] = useState(null) // null = unknown
-  const [view, setView] = useState('all')
+  // The monthly "who has to pay" phone alert opens ?view=month.
+  const [view, setView] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'month' ? 'month' : 'all'))
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
@@ -206,6 +221,9 @@ export default function RemindersTab({ project }) {
     appointment_service_id: p.appointment_service_id || '',
     service_offsets: offsetsText(p.service_offsets),
     renewal_offsets: offsetsText(p.renewal_offsets),
+    switch_plan_ids: p.switch_plan_ids || [],
+    winback_days: p.winback_days ? String(p.winback_days) : '',
+    sorry_message: p.sorry_message || '',
   })
 
   const savePlan = async () => {
@@ -221,9 +239,12 @@ export default function RemindersTab({ project }) {
       appointment_service_id: f.appointment_service_id || null,
       service_offsets: parseOffsets(f.service_offsets),
       renewal_offsets: parseOffsets(f.renewal_offsets),
+      switch_plan_ids: contractMonths > 0 ? f.switch_plan_ids : [],
+      winback_days: contractMonths > 0 && f.winback_days ? Number(f.winback_days) : null,
+      sorry_message: f.sorry_message.trim() || null,
     }
     if (!body.name) return toast.error('Give the plan a name.')
-    if (!body.service_interval_days && !body.contract_days) return toast.error('Set a service interval, a contract length, or both.')
+    if (!body.service_interval_days && !body.contract_days) return toast.error('Set how often it renews, a service interval, or both.')
     setBusy('plan')
     try {
       await api(f.id ? `plans/${f.id}` : 'plans', { method: f.id ? 'PUT' : 'POST', body })
@@ -313,9 +334,12 @@ export default function RemindersTab({ project }) {
     setBusy(null)
   }
 
-  const missingTemplates = templateStatus
-    ? ['service_due_reminder', 'amc_renewal_reminder'].filter(n => templateStatus[n] !== 'APPROVED')
-    : []
+  const neededTemplates = [
+    plans.some(p => p.is_active && p.service_interval_days) && 'service_due_reminder',
+    plans.some(p => p.is_active && p.contract_days) && 'plan_renewal_reminder',
+    plans.some(p => p.is_active && p.contract_days && p.winback_days) && 'plan_comeback',
+  ].filter(Boolean)
+  const missingTemplates = templateStatus ? neededTemplates.filter(n => templateStatus[n] !== 'APPROVED') : []
 
   if (loading) return <div className="p-6 text-sm text-muted-foreground">Loading reminders...</div>
 
@@ -327,7 +351,7 @@ export default function RemindersTab({ project }) {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h2 className="text-lg font-semibold flex items-center gap-2"><BellRing size={18} /> Reminders</h2>
-          <p className="text-sm text-muted-foreground">Service due dates and AMC renewals, reminded on WhatsApp automatically. Customers can book a visit or pay the renewal right from the message.</p>
+          <p className="text-sm text-muted-foreground">Memberships, plans and service visits, reminded on WhatsApp automatically. Customers renew, pay or book right from the message.</p>
         </div>
       </div>
 
@@ -337,7 +361,7 @@ export default function RemindersTab({ project }) {
         <div className="border border-amber-200 bg-amber-50 text-amber-800 text-sm rounded-lg p-3 flex gap-2">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <div>
-            Add {missingTemplates.map(n => n === 'service_due_reminder' ? '"Service Due Reminder"' : '"AMC Renewal Reminder"').join(' and ')} from the{' '}
+            Add {missingTemplates.map(n => TEMPLATE_NAMES[n]).join(' and ')} from the{' '}
             <Link href={`/dashboard/${projectId}/templates`} className="underline font-medium">Templates</Link> library and wait for WhatsApp to approve {missingTemplates.length > 1 ? 'them' : 'it'}.
             Until then, reminders only reach customers who messaged you in the last 24 hours.
           </div>
@@ -349,7 +373,7 @@ export default function RemindersTab({ project }) {
           {[
             ['Due this week', summary.due_this_week],
             ['Overdue', summary.overdue],
-            ['Renewals in 30 days', summary.renewals_30d],
+            ['To collect this month', `${summary.due_this_month ?? 0}${summary.due_amount_this_month ? ` · ${money(summary.due_amount_this_month)}` : ''}`],
             ['Renewed this month', `${summary.renewed_this_month}${summary.renewed_amount_this_month ? ` · ${money(summary.renewed_amount_this_month)}` : ''}`],
           ].map(([label, value]) => (
             <div key={label} className="border rounded-xl bg-white p-4">
@@ -365,7 +389,7 @@ export default function RemindersTab({ project }) {
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <div>
             <h3 className="text-sm font-semibold">Plans</h3>
-            <p className="text-xs text-muted-foreground">What you sell, e.g. "RO service every 3 months" or "AMC 1 year".</p>
+            <p className="text-xs text-muted-foreground">What you sell, e.g. "Gym monthly ₹1,500", "Tuition 3 months" or "RO service every 3 months".</p>
           </div>
           {canManagePlans && !planForm && (
             <button onClick={() => setPlanForm({ ...EMPTY_PLAN })} className="text-sm px-3 py-1.5 rounded-lg bg-black text-white flex items-center gap-1"><Plus size={14} /> New plan</button>
@@ -376,26 +400,54 @@ export default function RemindersTab({ project }) {
           <div className="p-4 border-b bg-gray-50/60 space-y-3">
             <div className="grid md:grid-cols-2 gap-3">
               <label className="text-xs space-y-1"><span>Plan name</span>
-                <input className={input} value={planForm.name} onChange={e => setPlanForm({ ...planForm, name: e.target.value })} placeholder="RO AMC" /></label>
-              <label className="text-xs space-y-1"><span>Service every (months, empty = no service visits)</span>
-                <input type="number" min="1" className={input} value={planForm.serviceMonths} onChange={e => setPlanForm({ ...planForm, serviceMonths: e.target.value })} /></label>
-              <label className="text-xs space-y-1"><span>Contract length (months, empty = no AMC)</span>
+                <input className={input} value={planForm.name} onChange={e => setPlanForm({ ...planForm, name: e.target.value })} placeholder="Monthly membership" /></label>
+              <label className="text-xs space-y-1"><span>Renews every (months, empty = no renewal)</span>
                 <input type="number" min="1" className={input} value={planForm.contractMonths} onChange={e => setPlanForm({ ...planForm, contractMonths: e.target.value })} /></label>
-              <label className="text-xs space-y-1"><span>Renewal price (₹)</span>
+              <label className="text-xs space-y-1"><span>Service visit every (months, empty = no visits)</span>
+                <input type="number" min="1" className={input} value={planForm.serviceMonths} onChange={e => setPlanForm({ ...planForm, serviceMonths: e.target.value })} /></label>
+              <label className="text-xs space-y-1"><span>Price (₹)</span>
                 <input type="number" min="0" className={input} value={planForm.renewal_price} onChange={e => setPlanForm({ ...planForm, renewal_price: e.target.value })} placeholder="2500" /></label>
-              <label className="text-xs space-y-1 md:col-span-2"><span>Booking service for "Book visit" (from Appointments)</span>
-                <select className={input} value={planForm.appointment_service_id} onChange={e => setPlanForm({ ...planForm, appointment_service_id: e.target.value })}>
-                  <option value="">None - the customer is handed to your team instead</option>
-                  {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                </select></label>
+              {parseInt(planForm.contractMonths, 10) > 0 && (
+                <label className="text-xs space-y-1"><span>If they tap "Not now", follow up once</span>
+                  <select className={input} value={planForm.winback_days} onChange={e => setPlanForm({ ...planForm, winback_days: e.target.value })}>
+                    {WINBACK_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
+                  {planForm.winback_days && <span className="block text-[11px] text-muted-foreground">Counted from the day the plan ends. WhatsApp charge ≈ {formatInr(perMessageInr('MARKETING'))} per follow-up.</span>}
+                </label>
+              )}
+              {parseInt(planForm.contractMonths, 10) > 0 && plans.some(p => p.id !== planForm.id && p.is_active && p.contract_days) && (
+                <div className="text-xs space-y-1 md:col-span-2">
+                  <span>When renewing, customers can also switch to</span>
+                  <div className="flex flex-wrap gap-2">
+                    {plans.filter(p => p.id !== planForm.id && p.is_active && p.contract_days).map(p => {
+                      const on = planForm.switch_plan_ids.includes(p.id)
+                      return (
+                        <label key={p.id} className={`flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 cursor-pointer ${on ? 'border-black bg-white' : 'bg-white/60'}`}>
+                          <input type="checkbox" checked={on} onChange={() => setPlanForm({ ...planForm, switch_plan_ids: on ? planForm.switch_plan_ids.filter(x => x !== p.id) : [...planForm.switch_plan_ids, p.id] })} />
+                          {p.name} <span className="text-muted-foreground">{[money(p.renewal_price), daysLabel(p.contract_days)].filter(Boolean).join(' · ')}</span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+              {parseInt(planForm.serviceMonths, 10) > 0 && (
+                <label className="text-xs space-y-1 md:col-span-2"><span>Booking service for "Book visit" (from Appointments)</span>
+                  <select className={input} value={planForm.appointment_service_id} onChange={e => setPlanForm({ ...planForm, appointment_service_id: e.target.value })}>
+                    <option value="">None - the customer is handed to your team instead</option>
+                    {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select></label>
+              )}
             </div>
             <details className="text-xs">
               <summary className="cursor-pointer text-muted-foreground">Advanced options</summary>
               <div className="grid md:grid-cols-2 gap-3 mt-2">
                 <label className="space-y-1"><span>Service reminders (days before; negative = days overdue)</span>
                   <input className={input} value={planForm.service_offsets} onChange={e => setPlanForm({ ...planForm, service_offsets: e.target.value })} /></label>
-                <label className="space-y-1"><span>Renewal reminders (days before the contract ends)</span>
+                <label className="space-y-1"><span>Renewal reminders (days before the plan ends)</span>
                   <input className={input} value={planForm.renewal_offsets} onChange={e => setPlanForm({ ...planForm, renewal_offsets: e.target.value })} /></label>
+                <label className="space-y-1 md:col-span-2"><span>Reply when they tap "Not now" (empty = a friendly default)</span>
+                  <input className={input} maxLength={500} value={planForm.sorry_message} onChange={e => setPlanForm({ ...planForm, sorry_message: e.target.value })} placeholder="No problem! We'll miss you 🙏 Whenever you're ready, just message us here." /></label>
               </div>
             </details>
             <div className="flex gap-2">
@@ -415,8 +467,10 @@ export default function RemindersTab({ project }) {
                   <p className="text-sm font-medium">{p.name} {!p.is_active && <span className="text-xs text-gray-400">(off)</span>}</p>
                   <p className="text-xs text-muted-foreground">
                     {[p.service_interval_days && `Service every ${daysLabel(p.service_interval_days)}`,
-                      p.contract_days && `AMC ${daysLabel(p.contract_days)}`,
-                      p.renewal_price != null && `Renewal ${money(p.renewal_price)}`].filter(Boolean).join(' · ')}
+                      p.contract_days && `Renews every ${daysLabel(p.contract_days)}`,
+                      p.renewal_price != null && money(p.renewal_price),
+                      p.switch_plan_ids?.length && `can switch to ${p.switch_plan_ids.length} other plan${p.switch_plan_ids.length === 1 ? '' : 's'}`,
+                      p.winback_days && `follow-up after ${daysLabel(p.winback_days)}`].filter(Boolean).join(' · ')}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     WhatsApp charge ≈ {formatInr(yearlyReminderCost(p))} per customer per year (billed by Meta)
@@ -497,7 +551,7 @@ export default function RemindersTab({ project }) {
                 </select></label>
               <label className="text-xs space-y-1"><span>Item / site (shown in the message)</span>
                 <input className={input} value={customerForm.item_note} onChange={e => setCustomerForm({ ...customerForm, item_note: e.target.value })} placeholder="Kent RO, kitchen" /></label>
-              <label className="text-xs space-y-1"><span>Contract / install start</span>
+              <label className="text-xs space-y-1"><span>Start date</span>
                 <input type="date" className={input} value={customerForm.start_date} onChange={e => setCustomerForm({ ...customerForm, start_date: e.target.value })} /></label>
               <label className="text-xs space-y-1"><span>Last service (optional)</span>
                 <input type="date" className={input} value={customerForm.last_service_date} onChange={e => setCustomerForm({ ...customerForm, last_service_date: e.target.value })} /></label>
@@ -507,7 +561,7 @@ export default function RemindersTab({ project }) {
               <div className="grid md:grid-cols-3 gap-3 mt-2">
                 <label className="space-y-1"><span>Next service (overrides the plan)</span>
                   <input type="date" className={input} value={customerForm.next_service_date} onChange={e => setCustomerForm({ ...customerForm, next_service_date: e.target.value })} /></label>
-                <label className="space-y-1"><span>Contract ends (overrides the plan)</span>
+                <label className="space-y-1"><span>Plan ends (overrides the plan)</span>
                   <input type="date" className={input} value={customerForm.contract_end_date} onChange={e => setCustomerForm({ ...customerForm, contract_end_date: e.target.value })} /></label>
                 <label className="space-y-1"><span>Notes (only you see these)</span>
                   <input className={input} value={customerForm.notes} onChange={e => setCustomerForm({ ...customerForm, notes: e.target.value })} /></label>
@@ -537,7 +591,7 @@ export default function RemindersTab({ project }) {
                   <th className="text-left font-medium px-4 py-2">Customer</th>
                   <th className="text-left font-medium px-4 py-2">Plan</th>
                   <th className="text-left font-medium px-4 py-2">Next service</th>
-                  <th className="text-left font-medium px-4 py-2">Contract ends</th>
+                  <th className="text-left font-medium px-4 py-2">Plan ends</th>
                   <th className="text-right font-medium px-4 py-2">Actions</th>
                 </tr>
               </thead>
@@ -556,6 +610,9 @@ export default function RemindersTab({ project }) {
                           <div className="flex gap-1 mt-1">
                             {c.opted_out && <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Reminders off</span>}
                             {c.status === 'expired' && <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-600">Expired</span>}
+                            {c.declined_at && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">Said not now</span>}
+                            {!c.declined_at && c.renewal_payment_status === 'link_sent' && <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Payment link sent</span>}
+                            {!c.declined_at && c.renewal_payment_status !== 'link_sent' && c.renewal_stage > 0 && c.status === 'active' && <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Reminded</span>}
                           </div>
                         </td>
                         <td className="px-4 py-2.5 text-xs">{plan?.name || '-'}</td>
