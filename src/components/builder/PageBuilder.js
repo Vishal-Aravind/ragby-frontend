@@ -610,7 +610,6 @@ export default function PageBuilder({ event, onSave, onClose, projectId }) {
     price: event?.price ? String(Number(event.price)) : '',
     contact_phone: event?.contact_phone || '',
     accent_color: event?.accent_color || DEFAULT_ACCENT,
-    bot_can_register: event?.bot_can_register ?? false,
     registration_deadline: toLocalInput(event?.registration_deadline),
     send_wa_confirmation: event?.send_wa_confirmation ?? false,
   })
@@ -730,7 +729,6 @@ export default function PageBuilder({ event, onSave, onClose, projectId }) {
       price: parseFloat(details.price) > 0 ? Math.round(parseFloat(details.price) * 100) / 100 : null,
       contact_phone: details.contact_phone.trim() || null,
       accent_color: details.accent_color,
-      bot_can_register: details.bot_can_register,
       registration_deadline: fromLocalInput(details.registration_deadline),
       send_wa_confirmation: details.send_wa_confirmation,
     })
@@ -949,20 +947,6 @@ export default function PageBuilder({ event, onSave, onClose, projectId }) {
                   )}
                 </div>
 
-                {/* Let the AI bot register directly in chat for THIS event —
-                    per-event, not project-wide, since a merchant may want
-                    automation on one event but not another running the same week. */}
-                <div className="flex items-center justify-between border rounded-xl px-3 py-3 bg-white">
-                  <div>
-                    <p className="text-sm font-medium">Let the AI register in chat</p>
-                    <p className="text-xs text-muted-foreground">Your chatbot can register customers for this event directly inside a conversation (WhatsApp, Telegram, web chat)</p>
-                  </div>
-                  <button
-                    onClick={() => updateDetail({ bot_can_register: !details.bot_can_register })}
-                    className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors shrink-0 ml-4 ${details.bot_can_register ? 'bg-indigo-600' : 'bg-gray-200'}`}>
-                    <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${details.bot_can_register ? 'translate-x-5' : 'translate-x-1'}`} />
-                  </button>
-                </div>
               </div>
             )}
 
