@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { BellRing, Plus, Trash2, Pencil, Check, Send, Upload, History, X, AlertTriangle, Loader2 } from 'lucide-react'
 import { confirmDialog } from '@/components/confirmDialog'
+import { perMessageInr, formatInr } from '@/lib/whatsapp-pricing'
 
 const VIEWS = [
   { key: 'all', label: 'All' },
@@ -121,6 +122,14 @@ async function api(path, { method = 'GET', body } = {}) {
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.detail || data.error || 'Something went wrong. Please try again.')
   return data
+}
+
+// Most reminders in a cycle are sent (customers rarely book before the first
+// nudge), so this counts every offset - an upper estimate, utility rate.
+function yearlyReminderCost(p) {
+  const services = p.service_interval_days ? (365 / p.service_interval_days) * (p.service_offsets?.length || 0) : 0
+  const renewals = p.contract_days ? (365 / p.contract_days) * (p.renewal_offsets?.length || 0) : 0
+  return (services + renewals) * perMessageInr('UTILITY')
 }
 
 const EMPTY_PLAN = { name: '', serviceMonths: '3', contractMonths: '12', renewal_price: '', appointment_service_id: '', service_offsets: '7, 1, -3', renewal_offsets: '30, 7, 1, -3' }
@@ -408,6 +417,9 @@ export default function RemindersTab({ project }) {
                     {[p.service_interval_days && `Service every ${daysLabel(p.service_interval_days)}`,
                       p.contract_days && `AMC ${daysLabel(p.contract_days)}`,
                       p.renewal_price != null && `Renewal ${money(p.renewal_price)}`].filter(Boolean).join(' · ')}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    WhatsApp charge ≈ {formatInr(yearlyReminderCost(p))} per customer per year (billed by Meta)
                   </p>
                 </div>
                 {canManagePlans && (

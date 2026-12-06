@@ -6,6 +6,7 @@ import * as XLSX from 'xlsx'
 import { confirmDialog } from '@/components/confirmDialog'
 import { uploadMedia } from '@/lib/uploadMedia'
 import { varNumbers } from '../templates/templateShared'
+import { estimateInr, perMessageInr, formatInr } from '@/lib/whatsapp-pricing'
 
 // Countries offered for numbers written without a country code. Empty value =
 // the country of the business's own WhatsApp number (decided on the server).
@@ -323,7 +324,12 @@ export default function CampaignsTab({ project }) {
         (skippedCount
           ? `${skippedCount} ${skippedCount === 1 ? 'number is' : 'numbers are'} skipped - missing a country code or not a valid number. They won't be messaged or charged.\n\n`
           : '') +
-        `Each one is a WhatsApp message billed to your account. This can't be undone once sending starts.`,
+        `Estimated WhatsApp charge: about ${formatInr(estimateInr(recipientCount, selectedTemplate.category))} ` +
+        `(${formatInr(perMessageInr(selectedTemplate.category))} per message incl. GST, ${String(selectedTemplate.category || 'marketing').toLowerCase()} rate for Indian numbers). ` +
+        `Meta bills this to your WhatsApp account, not Zavo. Numbers outside India cost more.
+
+` +
+        `This can't be undone once sending starts.`,
       confirmText: editingCampaignId ? 'Update' : sendTiming === 'later' ? 'Schedule' : 'Send',
     }))) return
 
