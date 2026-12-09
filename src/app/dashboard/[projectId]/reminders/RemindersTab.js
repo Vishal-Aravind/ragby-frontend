@@ -41,11 +41,11 @@ function reminderTemplate(kind, notNow, stop) {
   if (notNow) return stop ? 'plan_renewal_reminder' : 'plan_renewal_notnow'
   return stop ? 'amc_renewal_reminder' : 'plan_renewal_basic'
 }
-function templatesFor(p) {
+function templatesFor(p, s) {
   return [
-    p.service_interval_days && reminderTemplate('service', false, p.show_stop),
-    p.contract_days && reminderTemplate('renewal', p.show_not_now, p.show_stop),
-    p.contract_days && p.winback_days && reminderTemplate('comeback', false, p.show_stop),
+    p.service_interval_days && reminderTemplate('service', false, s.stop),
+    p.contract_days && reminderTemplate('renewal', s.not_now, s.stop),
+    p.contract_days && p.winback_days && reminderTemplate('comeback', false, s.stop),
   ].filter(Boolean)
 }
 
@@ -156,7 +156,7 @@ function yearlyReminderCost(p) {
   return (services + renewals) * perMessageInr('UTILITY')
 }
 
-const EMPTY_PLAN = { name: '', serviceMonths: '3', contractMonths: '12', renewal_price: '', appointment_service_id: '', service_offsets: '7, 1, -3', renewal_offsets: '30, 7, 1, -3', switch_plan_ids: [], winback_days: '', sorry_message: '', show_not_now: false, show_stop: false }
+const EMPTY_PLAN = { name: '', serviceMonths: '3', contractMonths: '12', renewal_price: '', appointment_service_id: '', service_offsets: '7, 1, -3', renewal_offsets: '30, 7, 1, -3', switch_plan_ids: [], winback_days: '' }
 const EMPTY_CUSTOMER = { customer_name: '', customer_phone: '', item_note: '', plan_id: '', start_date: '', last_service_date: '', next_service_date: '', contract_end_date: '', notes: '' }
 
 export default function RemindersTab({ project }) {
@@ -168,6 +168,7 @@ export default function RemindersTab({ project }) {
   const [summary, setSummary] = useState(null)
   const [services, setServices] = useState([])
   const [templateStatus, setTemplateStatus] = useState(null) // null = unknown
+  const [settings, setSettings] = useState({ not_now: false, stop: false, sorry_message: '' })
   // The monthly "who has to pay" phone alert opens ?view=month.
   const [view, setView] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'month' ? 'month' : 'all'))
   const [search, setSearch] = useState('')
@@ -197,8 +198,18 @@ export default function RemindersTab({ project }) {
     setLoading(false)
   }
 
+  const saveSettings = async (next) => {
+    const prev = settings
+    setSettings(next)
+    try {
+      setSettings(await api('settings', { method: 'PUT', body: { project_id: projectId, ...next } }))
+      toast.success('Saved')
+    } catch (e) { setSettings(prev); toast.error(e.message) }
+  }
+
   useEffect(() => {
     loadAll()
+    api(`settings?project_id=${projectId}`).then(setSettings).catch(() => {})
     fetch(`/api/appointment-services?project_id=${projectId}`)
       .then(r => (r.ok ? r.json() : []))
       .then(d => setServices(Array.isArray(d) ? d.filter(s => s.is_active !== false) : []))
@@ -233,9 +244,6 @@ export default function RemindersTab({ project }) {
     renewal_offsets: offsetsText(p.renewal_offsets),
     switch_plan_ids: p.switch_plan_ids || [],
     winback_days: p.winback_days ? String(p.winback_days) : '',
-    sorry_message: p.sorry_message || '',
-    show_not_now: !!p.show_not_now,
-    show_stop: !!p.show_stop,
   })
 
   const savePlan = async () => {
@@ -253,9 +261,6 @@ export default function RemindersTab({ project }) {
       renewal_offsets: parseOffsets(f.renewal_offsets),
       switch_plan_ids: contractMonths > 0 ? f.switch_plan_ids : [],
       winback_days: contractMonths > 0 && f.winback_days ? Number(f.winback_days) : null,
-      sorry_message: f.sorry_message.trim() || null,
-      show_not_now: contractMonths > 0 && f.show_not_now,
-      show_stop: f.show_stop,
     }
     if (!body.name) return toast.error('Give the plan a name.')
     if (!body.service_interval_days && !body.contract_days) return toast.error('Set how often it renews, a service interval, or both.')
@@ -348,7 +353,7 @@ export default function RemindersTab({ project }) {
     setBusy(null)
   }
 
-  const neededTemplates = [...new Set(plans.filter(p => p.is_active).flatMap(templatesFor))]
+  const neededTemplates = [...new Set(plans.filter(p => p.is_active).flatMap(p => templatesFor(p, settings)))]
   const missingTemplates = templateStatus ? neededTemplates.filter(n => !templateStatus[n]) : []
   const pendingTemplates = templateStatus ? neededTemplates.filter(n => templateStatus[n] && templateStatus[n] !== 'APPROVED') : []
 
@@ -420,6 +425,32 @@ export default function RemindersTab({ project }) {
         </div>
       )}
 
+      {/* ── Buttons on every renewal reminder ── */}
+      {canManagePlans && (
+        <div className="border rounded-xl bg-white px-4 py-3 space-y-2">
+          <div>
+            <h3 className="text-sm font-semibold">Reminder buttons</h3>
+            <p className="text-xs text-muted-foreground">Renewal reminders always have "Renew now" and "Call us". You can add:</p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 cursor-pointer">
+              <input type="checkbox" checked={settings.not_now} onChange={e => saveSettings({ ...settings, not_now: e.target.checked })} />
+              "Not now" <span className="text-muted-foreground">polite reply, no more reminders this time</span>
+            </label>
+            <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 cursor-pointer">
+              <input type="checkbox" checked={settings.stop} onChange={e => saveSettings({ ...settings, stop: e.target.checked })} />
+              "Stop" <span className="text-muted-foreground">never message them again (fewer blocks)</span>
+            </label>
+          </div>
+          {settings.not_now && (
+            <label className="block text-xs space-y-1"><span>Reply when they tap "Not now" (empty = a friendly default)</span>
+              <input className={input} maxLength={500} defaultValue={settings.sorry_message} key={settings.sorry_message}
+                onBlur={e => e.target.value.trim() !== (settings.sorry_message || '') && saveSettings({ ...settings, sorry_message: e.target.value.trim() })}
+                placeholder="No problem! We'll miss you 🙏 Whenever you're ready, just message us here." /></label>
+          )}
+        </div>
+      )}
+
       {/* ── Plans ─────────────────────────────── */}
       <div className="border rounded-xl bg-white">
         <div className="flex items-center justify-between px-4 py-3 border-b">
@@ -467,21 +498,6 @@ export default function RemindersTab({ project }) {
                   </div>
                 </div>
               )}
-              <div className="text-xs space-y-1 md:col-span-2">
-                <span>Extra buttons on the reminder</span>
-                <div className="flex flex-wrap gap-2">
-                  {parseInt(planForm.contractMonths, 10) > 0 && (
-                    <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 bg-white cursor-pointer">
-                      <input type="checkbox" checked={planForm.show_not_now} onChange={e => setPlanForm({ ...planForm, show_not_now: e.target.checked })} />
-                      "Not now" <span className="text-muted-foreground">sends a polite reply, no more reminders this time</span>
-                    </label>
-                  )}
-                  <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 bg-white cursor-pointer">
-                    <input type="checkbox" checked={planForm.show_stop} onChange={e => setPlanForm({ ...planForm, show_stop: e.target.checked })} />
-                    "Stop" <span className="text-muted-foreground">never message them again (fewer blocks)</span>
-                  </label>
-                </div>
-              </div>
               {parseInt(planForm.serviceMonths, 10) > 0 && (
                 <label className="text-xs space-y-1 md:col-span-2"><span>Booking service for "Book visit" (from Appointments)</span>
                   <select className={input} value={planForm.appointment_service_id} onChange={e => setPlanForm({ ...planForm, appointment_service_id: e.target.value })}>
@@ -497,10 +513,6 @@ export default function RemindersTab({ project }) {
                   <input className={input} value={planForm.service_offsets} onChange={e => setPlanForm({ ...planForm, service_offsets: e.target.value })} /></label>
                 <label className="space-y-1"><span>Renewal reminders (days before the plan ends)</span>
                   <input className={input} value={planForm.renewal_offsets} onChange={e => setPlanForm({ ...planForm, renewal_offsets: e.target.value })} /></label>
-                {planForm.show_not_now && (
-                  <label className="space-y-1 md:col-span-2"><span>Reply when they tap "Not now" (empty = a friendly default)</span>
-                    <input className={input} maxLength={500} value={planForm.sorry_message} onChange={e => setPlanForm({ ...planForm, sorry_message: e.target.value })} placeholder="No problem! We'll miss you 🙏 Whenever you're ready, just message us here." /></label>
-                )}
               </div>
             </details>
             <div className="flex gap-2">
