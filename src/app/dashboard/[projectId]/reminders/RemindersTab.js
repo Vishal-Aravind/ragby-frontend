@@ -435,7 +435,7 @@ export default function RemindersTab({ project }) {
           <div className="flex flex-wrap gap-2 text-xs">
             <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 cursor-pointer">
               <input type="checkbox" checked={settings.not_now} onChange={e => saveSettings({ ...settings, not_now: e.target.checked })} />
-              "Not now" <span className="text-muted-foreground">polite reply, no more reminders this time</span>
+              "Not now" <span className="text-muted-foreground">polite reply, then only a last reminder near the end</span>
             </label>
             <label className="flex items-center gap-1.5 border rounded-lg px-2.5 py-1.5 cursor-pointer">
               <input type="checkbox" checked={settings.stop} onChange={e => saveSettings({ ...settings, stop: e.target.checked })} />
