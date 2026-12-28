@@ -174,7 +174,7 @@ export default function CheckoutFlow({
   // No WhatsApp token means no phone on file, so the details step has to ask
   // for one — the order needs a number on it either way.
   const needPhone = !effectivePhone;
-  const typedPhone = needPhone ? joinPhone(form.phoneCode ?? "91", form.phoneNumber) : "";
+  const typedPhone = needPhone ? joinPhone(form.phoneCode, form.phoneNumber) : "";
   const fieldErrors = validateDetails(form, india, needPhone);
   const visibleFieldErrors = showFieldErrors ? fieldErrors : {};
 

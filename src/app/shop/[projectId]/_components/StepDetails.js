@@ -77,7 +77,7 @@ export default function StepDetails({
             inputMode="numeric"
             aria-label="Country code"
             maxLength={4}
-            value={form.phoneCode ?? "91"}
+            value={form.phoneCode || ""}
             onChange={(e) => setForm((f) => ({ ...f, phoneCode: e.target.value.replace(/\D/g, "") }))}
             className="w-full py-3 pl-0.5 text-base outline-none bg-transparent"
           />

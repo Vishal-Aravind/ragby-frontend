@@ -24,7 +24,10 @@ import {
   readPending, clearPending, pendingLinkLive,
 } from "./_lib/checkoutState";
 
-const EMPTY_FORM = { fulfilment: "pickup", name: "", address: EMPTY_ADDRESS, coords: null };
+// phoneCode has to be a real value, not a display-only default in the input:
+// validation reads the form, so an unset code failed a number the customer
+// could see a "+91" next to.
+const EMPTY_FORM = { fulfilment: "pickup", name: "", phoneCode: "91", phoneNumber: "", address: EMPTY_ADDRESS, coords: null };
 const EMPTY_CHECKOUT = { step: 1, coupon: null, soldOut: "remove_item", note: "" };
 
 const validPoint = (p) =>
@@ -62,6 +65,8 @@ function mergeForms(...sources) {
     if (!s) continue;
     if (s.fulfilment) out.fulfilment = s.fulfilment;
     if (s.name) out.name = s.name;
+    if (s.phoneCode) out.phoneCode = s.phoneCode;
+    if (s.phoneNumber) out.phoneNumber = s.phoneNumber;
     if (s.address && s.address.line1) out.address = { ...EMPTY_ADDRESS, ...s.address };
     if (s.coords) out.coords = s.coords;
   }
