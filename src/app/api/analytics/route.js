@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { requireProjectTab } from "@/lib/supabase-api";
+import { fetchAll, batched } from "@/lib/supabasePage";
 
 function getSupabase(req) {
   const response = NextResponse.next();
@@ -41,35 +42,36 @@ export async function GET(req) {
   // unanswered-questions/route.js and chats/route.js. Previously this only
   // counted "whatsapp", making Telegram/Slack/website-widget activity
   // invisible here.
-  const { data: chats } = await supabase
+  const chats = await fetchAll(() => supabase
     .from("chats")
     .select("id")
     .eq("project_id", project_id)
-    .neq("channel", "inapp");
+    .neq("channel", "inapp"));
 
-  const chatIds = (chats || []).map(c => c.id);
+  const chatIds = chats.map(c => c.id);
 
   // Orders/appointments/registrations can exist with ZERO associated chats
   // (the public storefront/booking/registration pages are unauthenticated
   // and don't require a conversation first) — so these must always run,
   // never gated behind "does this project have any chats."
-  const [messagesRes, ordersRes, apptRes, regRes, shopConfigRes] = await Promise.all([
-    chatIds.length
-      ? supabase.from("chat_messages")
-          .select("id, role, content, created_at, chat_id")
-          .in("chat_id", chatIds)
-          .gte("created_at", cutoffISO)
-      : Promise.resolve({ data: [] }),
+  const [msgs, orders, apptRes, regRes, shopConfigRes] = await Promise.all([
+    Promise.all(
+      batched(chatIds).map(ids => fetchAll(() => supabase
+        .from("chat_messages")
+        .select("id, role, content, created_at, chat_id")
+        .in("chat_id", ids)
+        .gte("created_at", cutoffISO)))
+    ).then(parts => parts.flat()),
 
     // Revenue = only orders actually PAID for. status and payment_status are
     // independently settable, so .neq("status","cancelled") guards against a
     // cancelled-but-still-flagged-paid edge case (e.g. a refund in progress).
-    supabase.from("orders")
+    fetchAll(() => supabase.from("orders")
       .select("total")
       .eq("project_id", project_id)
       .eq("payment_status", "paid")
       .neq("status", "cancelled")
-      .gte("created_at", cutoffISO),
+      .gte("created_at", cutoffISO)),
 
     // Note: a reschedule marks the OLD row "rescheduled" and inserts a new
     // "confirmed" row, so a single reschedule can count as 2 "bookings"
@@ -93,8 +95,6 @@ export async function GET(req) {
       .maybeSingle(),
   ]);
 
-  const msgs = messagesRes.data || [];
-
   // Derived from messages actually IN the 30-day window, not from the
   // undated chats query above — previously this was silently all-time
   // while the header said "Last 30 days," and the new conversion-rate
@@ -113,8 +113,8 @@ export async function GET(req) {
     m.content?.includes("Connecting you to our team")
   ).length;
 
-  const revenue = (ordersRes.data || []).reduce((sum, o) => sum + (o.total || 0), 0);
-  const order_count = (ordersRes.data || []).length;
+  const revenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+  const order_count = orders.length;
   const appointment_count = apptRes.count || 0;
   const registration_count = regRes.count || 0;
   const currency = shopConfigRes.data?.currency || "₹";

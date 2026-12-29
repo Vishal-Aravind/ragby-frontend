@@ -10,6 +10,7 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { dbError } from "@/lib/api-error";
 import { requireProjectTab } from "@/lib/supabase-api";
+import { fetchAll, batched } from "@/lib/supabasePage";
 
 const FALLBACK_TEXT = "I couldn't find that in your documents or data sources.";
 
@@ -46,33 +47,38 @@ export async function GET(req) {
   // Every real customer-facing channel — deliberately excludes "inapp"
   // (the internal Test Chat tool), since testing your own bot isn't a
   // customer pain point.
-  const { data: chats } = await supabase
+  const chats = await fetchAll(() => supabase
     .from("chats")
     .select("id")
     .eq("project_id", project_id)
-    .neq("channel", "inapp");
+    .neq("channel", "inapp"));
 
-  const chatIds = (chats || []).map(c => c.id);
+  const chatIds = chats.map(c => c.id);
   if (chatIds.length === 0) return NextResponse.json({ groups: [] });
 
-  const { data: messages } = await supabase
-    .from("chat_messages")
-    .select("chat_id, role, content, created_at")
-    .in("chat_id", chatIds)
-    .order("chat_id", { ascending: true })
-    .order("created_at", { ascending: true });
+  // This query has no date filter, so it hit the 1000-row cap sooner than
+  // anything else here: past that, whole chats simply went missing from the
+  // walk below and their unanswered questions were never reported.
+  const messages = (await Promise.all(
+    batched(chatIds).map(ids => fetchAll(() => supabase
+      .from("chat_messages")
+      .select("chat_id, role, content, created_at")
+      .in("chat_id", ids)
+      .order("chat_id", { ascending: true })
+      .order("created_at", { ascending: true })))
+  )).flat();
 
-  const { data: resolutions } = await supabase
+  const resolutions = await fetchAll(() => supabase
     .from("content_gap_resolutions")
     .select("question_key")
-    .eq("project_id", project_id);
+    .eq("project_id", project_id));
 
-  const resolvedKeys = new Set((resolutions || []).map(r => r.question_key));
+  const resolvedKeys = new Set(resolutions.map(r => r.question_key));
 
   // Walk each chat's messages in order; whenever the fallback fires,
   // the immediately preceding user message is the unanswered question.
   const byChat = {};
-  for (const m of (messages || [])) {
+  for (const m of messages) {
     if (!byChat[m.chat_id]) byChat[m.chat_id] = [];
     byChat[m.chat_id].push(m);
   }
