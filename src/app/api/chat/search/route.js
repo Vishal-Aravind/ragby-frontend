@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabase, getProjectRole } from "@/lib/supabase-api";
+import { fetchAll, batched } from "@/lib/supabasePage";
 
 export async function GET(req) {
   const { supabase } = getSupabase(req);
@@ -24,25 +25,27 @@ export async function GET(req) {
 
   // Only search within the internal test-chat channel, matching the list
   // shown by /api/chats — keeps real customer conversations out of this tool.
-  const { data: chats } = await supabase
+  const chats = await fetchAll(() => supabase
     .from("chats")
     .select("*")
     .eq("project_id", projectId)
-    .eq("channel", "inapp");
+    .eq("channel", "inapp"));
 
-  const chatIds = (chats || []).map(c => c.id);
+  const chatIds = chats.map(c => c.id);
   if (chatIds.length === 0) return NextResponse.json([]);
 
   // FIX: previously queried chat_messages with no chat_id/project scope at
   // all (an unbounded ILIKE across the whole table) — now scoped to only
-  // this project's own chats before searching.
-  const { data, error } = await supabase
-    .from("chat_messages")
-    .select("id, chat_id, content")
-    .in("chat_id", chatIds)
-    .ilike("content", `%${q}%`);
-
-  if (error) return NextResponse.json([], { status: 500 });
+  // this project's own chats before searching. Paged too: PostgREST caps an
+  // unbounded select at 1000 rows, so a search that matched more than that
+  // silently reported only part of what it found.
+  const data = (await Promise.all(
+    batched(chatIds).map(ids => fetchAll(() => supabase
+      .from("chat_messages")
+      .select("id, chat_id, content")
+      .in("chat_id", ids)
+      .ilike("content", `%${q}%`)))
+  )).flat();
 
   const grouped = {};
   data.forEach(m => {
