@@ -153,10 +153,10 @@ export const NODE_REGISTRY = [
   },
   {
     type: "message_shop", category: "Actions", label: "Shop", icon: ShoppingCart, channels: BOTH,
-    description: "Send a link to your product catalog - customer browses, orders and pays, then returns to chat.",
-    webDescription: "Send a link to your product catalog so visitors can browse it (checkout happens on WhatsApp).",
+    description: "Send a link to your shop - customer browses, orders and pays, then returns to chat.",
+    webDescription: "Send a link to your shop so visitors can browse it (checkout happens on WhatsApp).",
     bg: "#f0fdf4", border: "#4ade80", text: "#14532d", badge: "#dcfce7",
-    emptyContent: { body: "Browse our menu and add items to your cart 🛒\nSelect multiple items at once", button_text: "View Menu", catalog_id: "" },
+    emptyContent: { body: "Browse our menu and add items to your cart 🛒\nSelect multiple items at once", button_text: "View Menu" },
   },
   {
     type: "message_booking", category: "Actions", label: "Booking", icon: CalendarDays, channels: BOTH,

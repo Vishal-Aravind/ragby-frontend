@@ -48,7 +48,7 @@ export function getBusinessType(project) {
 // in, so a flow activated unedited never sends a placeholder to customers.
 // Button labels must stay within WhatsApp's 20 characters.
 const SHOP_ACTION = (label) => ({ label, type: "message_shop",
-  content: { body: "Here's our menu 🛒 Pick your items, choose delivery or pickup and pay - all in a few taps.", button_text: "View Menu", catalog_id: "" } });
+  content: { body: "Here's our menu 🛒 Pick your items, choose delivery or pickup and pay - all in a few taps.", button_text: "View Menu" } });
 const BOOK_ACTION = (label, body) => ({ label, type: "message_booking", content: { body, button_text: "Book Now" } });
 
 const STARTERS = {

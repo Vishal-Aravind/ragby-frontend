@@ -5,10 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import {
   Plus, Trash2, Loader2, ShoppingBag, Settings,
-  Package, ClipboardList, ChevronLeft, Upload,
+  Package, ClipboardList, Upload,
   ToggleLeft, ToggleRight, Lock, AlertTriangle, Tag
 } from "lucide-react";
 import AppAlertDialog from "@/components/alertdialog";
@@ -62,17 +61,15 @@ export default function ShopTab({ project }) {
   // the Offers tab loads and manages the full list itself) ──
   const [hasActiveOffers, setHasActiveOffers] = useState(false);
 
-  // ── Catalogs ──────────────────────────────────────────
-  const [catalogs, setCatalogs] = useState([]);
-  const [loadingCatalogs, setLoadingCatalogs] = useState(true);
-  const [selectedCatalog, setSelectedCatalog] = useState(null);
-  const [newCatalogName, setNewCatalogName] = useState("");
-  const [creatingCatalog, setCreatingCatalog] = useState(false);
-  const [showCatalogDialog, setShowCatalogDialog] = useState(false);
-
   // ── Products ──────────────────────────────────────────
+  // Catalogs are an internal container only: products need a catalog_id, and
+  // Shopify sync keeps its own row. The merchant never sees them. The one
+  // grouping they and the customer both see is the product's `category`.
+  const [catalogs, setCatalogs] = useState([]);
   const [products, setProducts] = useState([]);
-  const [loadingProducts, setLoadingProducts] = useState(false);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [categoryEdit, setCategoryEdit] = useState(null);   // {from, to} while renaming
+  const [savingCategory, setSavingCategory] = useState(false);
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [productForm, setProductForm] = useState(emptyProductForm());
@@ -88,8 +85,7 @@ export default function ShopTab({ project }) {
   const [notifyCustomer, setNotifyCustomer] = useState(true);
 
   // ── Delete dialogs ────────────────────────────────────
-  const [deleteCatalogOpen, setDeleteCatalogOpen] = useState(false);
-  const [catalogToDelete, setCatalogToDelete] = useState(null);
+  const [categoryToClear, setCategoryToClear] = useState(null);
   const [deleteProductOpen, setDeleteProductOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
 
@@ -131,37 +127,29 @@ export default function ShopTab({ project }) {
   }, [projectId]);
 
 
-  // ── Load catalogs ─────────────────────────────────────
+  // ── Load every product in the shop ────────────────────
   // Request counter: an older, slower response must not overwrite a newer one.
-  const catalogReqRef = useRef(0);
-  const fetchCatalogs = async () => {
-    const reqId = ++catalogReqRef.current;
-    setLoadingCatalogs(true);
-    try {
-      const res = await fetch(`/api/catalogs?project_id=${projectId}`);
-      if (reqId !== catalogReqRef.current) return;
-      if (res.ok) setCatalogs(await res.json() || []);
-    } catch {
-      if (reqId === catalogReqRef.current) toast.error("Couldn't load your products.");
-    }
-    if (reqId === catalogReqRef.current) setLoadingCatalogs(false);
-  };
-
-  useEffect(() => {
-    if (projectId) fetchCatalogs();
-  }, [projectId]);
-
-  // ── Load products for selected catalog ───────────────
-  const fetchProducts = async (catalogId) => {
+  const productReqRef = useRef(0);
+  const fetchProducts = async () => {
+    const reqId = ++productReqRef.current;
     setLoadingProducts(true);
-    const res = await fetch(`/api/products?project_id=${projectId}&catalog_id=${catalogId}`);
-    if (res.ok) setProducts(await res.json() || []);
-    setLoadingProducts(false);
+    try {
+      const [pRes, cRes] = await Promise.all([
+        fetch(`/api/products?project_id=${projectId}`),
+        fetch(`/api/catalogs?project_id=${projectId}`),
+      ]);
+      if (reqId !== productReqRef.current) return;
+      if (pRes.ok) setProducts(await pRes.json() || []);
+      if (cRes.ok) setCatalogs(await cRes.json() || []);
+    } catch {
+      if (reqId === productReqRef.current) toast.error("Couldn't load your products.");
+    }
+    if (reqId === productReqRef.current) setLoadingProducts(false);
   };
 
   useEffect(() => {
-    if (selectedCatalog) fetchProducts(selectedCatalog.id);
-  }, [selectedCatalog]);
+    if (projectId) fetchProducts();
+  }, [projectId]);
 
   // ── Load orders ───────────────────────────────────────
   const orderReqRef = useRef(0);
@@ -226,59 +214,103 @@ export default function ShopTab({ project }) {
     setSavingConfig(false);
   };
 
-  // ── Create catalog ────────────────────────────────────
-  const handleCreateCatalog = async () => {
-    if (!newCatalogName.trim()) return;
-    setCreatingCatalog(true);
+  // ── Grouping ──────────────────────────────────────────
+  const UNGROUPED = "Other";
+  const categoryOf = (p) => (p.category || "").trim() || UNGROUPED;
+  // Every category currently in use, for the form's dropdown.
+  const categoryNames = Array.from(new Set(products.map(categoryOf).filter(c => c !== UNGROUPED))).sort(
+    (a, b) => a.localeCompare(b)
+  );
+  // Products grouped the way the customer sees them. Ungrouped last.
+  const groupedProducts = (() => {
+    const by = new Map();
+    for (const p of products) {
+      const c = categoryOf(p);
+      if (!by.has(c)) by.set(c, []);
+      by.get(c).push(p);
+    }
+    return [...by.entries()].sort(([a], [b]) =>
+      a === UNGROUPED ? 1 : b === UNGROUPED ? -1 : a.localeCompare(b)
+    );
+  })();
+
+  // A product row needs a catalog_id. One invisible catalog per shop is
+  // enough; Shopify's own row is left alone so a resync still matches it.
+  const ensureCatalogId = async () => {
+    const pick = (list) => (list.find(c => c.source !== "shopify") || list[0]);
+    let own = pick(catalogs);
+    if (own) return own.id;
+    // Local state may simply not have loaded yet. Ask the server before
+    // creating, so a slow first load can't leave the shop with two
+    // containers.
+    const fresh = await fetch(`/api/catalogs?project_id=${projectId}`)
+      .then(r => (r.ok ? r.json() : []))
+      .catch(() => []);
+    own = pick(fresh || []);
+    if (own) { setCatalogs(fresh); return own.id; }
     const res = await fetch("/api/catalogs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        project_id: projectId,
-        name: newCatalogName.trim(),
-      }),
+      body: JSON.stringify({ project_id: projectId, name: "Products" }),
     });
-    if (res.ok) {
-      setNewCatalogName("");
-      setShowCatalogDialog(false);
-      await fetchCatalogs();
-    } else {
-      const err = await res.json().catch(() => ({}));
-      toast.error(err.error || "Couldn't create the catalog.");
-    }
-    setCreatingCatalog(false);
+    if (!res.ok) return null;
+    const created = await res.json().catch(() => null);
+    if (created?.id) setCatalogs(cs => [...cs, created]);
+    return created?.id || null;
   };
 
-  // ── Toggle catalog active ─────────────────────────────
-  const handleToggleCatalog = async (catalog) => {
-    await fetch(`/api/catalogs/${catalog.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_active: !catalog.is_active }),
-    });
-    await fetchCatalogs();
-    if (selectedCatalog?.id === catalog.id) {
-      setSelectedCatalog(c => ({ ...c, is_active: !c.is_active }));
-    }
+  // ── Rename a category (applies to every product under it) ──
+  const saveCategoryRename = async () => {
+    const from = categoryEdit?.from;
+    const to = (categoryEdit?.to || "").trim();
+    if (!from || !to || to === from) { setCategoryEdit(null); return; }
+    setSavingCategory(true);
+    const affected = products.filter(p => categoryOf(p) === from);
+    const results = await Promise.all(affected.map(p =>
+      fetch(`/api/products/${p.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: to }),
+      }).then(r => r.ok).catch(() => false)
+    ));
+    if (results.some(ok => !ok)) toast.error("Some products couldn't be moved. Please try again.");
+    setSavingCategory(false);
+    setCategoryEdit(null);
+    await fetchProducts();
   };
 
-  // ── Delete catalog ────────────────────────────────────
-  const confirmDeleteCatalog = async () => {
-    await fetch(`/api/catalogs/${catalogToDelete.id}`, { method: "DELETE" });
-    if (selectedCatalog?.id === catalogToDelete.id) setSelectedCatalog(null);
-    setCatalogToDelete(null);
-    setDeleteCatalogOpen(false);
-    await fetchCatalogs();
+  // ── Remove a category: its products move to Other, nothing is deleted ──
+  const confirmClearCategory = async () => {
+    const name = categoryToClear;
+    setCategoryToClear(null);
+    const affected = products.filter(p => categoryOf(p) === name);
+    await Promise.all(affected.map(p =>
+      fetch(`/api/products/${p.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: "" }),
+      }).catch(() => {})
+    ));
+    await fetchProducts();
   };
 
   // ── Save product ──────────────────────────────────────
   const handleSaveProduct = async () => {
     if (!productForm.name.trim() || !productForm.price) return;
     setSavingProduct(true);
+    // Created on demand the first time, so "Add product" works on an empty
+    // shop — a merchant no longer has to invent a grouping before selling.
+    const catalogId = editingProduct?.catalog_id || await ensureCatalogId();
+    if (!catalogId) {
+      toast.error("Couldn't save this product. Please try again.");
+      setSavingProduct(false);
+      return;
+    }
     const payload = {
       ...productForm,
       project_id: projectId,
-      catalog_id: selectedCatalog.id,
+      catalog_id: catalogId,
+      category: (productForm.category || "").trim(),
       price: parseFloat(productForm.price),
       gst_percent: String(productForm.gst_percent ?? "").trim() === "" ? null : parseFloat(productForm.gst_percent),
       sort_order: parseInt(productForm.sort_order || 0),
@@ -302,7 +334,7 @@ export default function ShopTab({ project }) {
     setEditingProduct(null);
     setProductForm(emptyProductForm());
     setSavingProduct(false);
-    await fetchProducts(selectedCatalog.id);
+    await fetchProducts();
   };
 
   // ── Delete product ────────────────────────────────────
@@ -310,7 +342,7 @@ export default function ShopTab({ project }) {
     await fetch(`/api/products/${productToDelete.id}`, { method: "DELETE" });
     setProductToDelete(null);
     setDeleteProductOpen(false);
-    await fetchProducts(selectedCatalog.id);
+    await fetchProducts();
   };
 
   // ── Upload product image ──────────────────────────────
@@ -603,34 +635,27 @@ export default function ShopTab({ project }) {
       )}
 
       {/* ════════════════════════════════════════
-          CATALOGS TAB
+          PRODUCTS TAB
       ════════════════════════════════════════ */}
       {activeTab === "catalogs" && (
         <>
-          {/* Catalog editor view */}
-          {selectedCatalog ? (
-            <div className="space-y-4">
+          {/* One flat list of everything you sell, grouped the way the
+              customer sees it. There used to be a catalog level above this
+              that the customer could only ever see one of. */}
+          <div className="space-y-4">
               {/* Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <button onClick={() => { setSelectedCatalog(null); setShowProductForm(false); setEditingProduct(null); }}
-                    className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
-                    <ChevronLeft size={16} /> Products
-                  </button>
-                  <span className="text-gray-300">/</span>
-                  <span className="font-semibold text-gray-900">{selectedCatalog.name}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full border ${
-                    selectedCatalog.is_active
-                      ? "bg-green-50 text-green-700 border-green-200"
-                      : "bg-gray-50 text-gray-500 border-gray-200"
-                  }`}>
-                    {selectedCatalog.is_active ? "Active" : "Inactive"}
+                  <span className="font-semibold text-gray-900">
+                    {products.length === 0 ? "Products" : `${products.length} product${products.length === 1 ? "" : "s"}`}
                   </span>
+                  {groupedProducts.length > 1 && (
+                    <span className="text-xs text-gray-400">
+                      in {groupedProducts.length} categories
+                    </span>
+                  )}
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => handleToggleCatalog(selectedCatalog)}>
-                    {selectedCatalog.is_active ? "Deactivate" : "Activate"}
-                  </Button>
                   <Button size="sm" onClick={() => { setShowProductForm(true); setEditingProduct(null); setProductForm(emptyProductForm()); }}>
                     <Plus size={13} className="mr-1" /> Add Product
                   </Button>
@@ -687,9 +712,30 @@ export default function ShopTab({ project }) {
                         <div className="grid grid-cols-2 gap-3">
                           <div>
                             <label className="text-xs text-gray-500 mb-1 block">Category</label>
-                            <Input placeholder="e.g. Breakfast"
-                              value={productForm.category}
-                              onChange={e => setProductForm(f => ({ ...f, category: e.target.value }))} />
+                            {/* Pick an existing one so a typo can't split a
+                                group in two on the customer's menu; the free
+                                text is only for genuinely new categories. */}
+                            {categoryNames.length > 0 && (
+                              <select
+                                className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm mb-1.5"
+                                value={categoryNames.includes(productForm.category) ? productForm.category : "__new"}
+                                onChange={e => setProductForm(f => ({
+                                  ...f, category: e.target.value === "__new" ? "" : e.target.value,
+                                }))}
+                              >
+                                <option value="">Other (ungrouped)</option>
+                                {categoryNames.map(c => <option key={c} value={c}>{c}</option>)}
+                                <option value="__new">+ New category…</option>
+                              </select>
+                            )}
+                            {(categoryNames.length === 0 || !categoryNames.includes(productForm.category)) && (
+                              <Input placeholder="e.g. Keychains (optional)"
+                                value={productForm.category}
+                                onChange={e => setProductForm(f => ({ ...f, category: e.target.value }))} />
+                            )}
+                            <p className="text-[11px] text-gray-400 mt-1">
+                              Customers use this to filter your menu. Leave empty to list it under Other.
+                            </p>
                           </div>
                           <div>
                             <label className="text-xs text-gray-500 mb-1 block">Sort Order</label>
@@ -773,11 +819,53 @@ export default function ShopTab({ project }) {
                 <div className="border-2 border-dashed rounded-xl p-12 text-center">
                   <Package size={32} className="mx-auto text-gray-300 mb-2" />
                   <p className="text-sm text-gray-400">No products yet</p>
-                  <p className="text-xs text-gray-300 mt-1">Click "Add Product" to get started</p>
+                  <p className="text-xs text-gray-300 mt-1">Add your first product — you can group them later</p>
+                  <Button className="mt-4" onClick={() => { setShowProductForm(true); setEditingProduct(null); setProductForm(emptyProductForm()); }}>
+                    <Plus size={14} className="mr-1" /> Add Product
+                  </Button>
                 </div>
               ) : (
-                <div className="space-y-2">
-                  {products.map(product => (
+                <div className="space-y-6">
+                  {groupedProducts.map(([groupName, groupProducts]) => (
+                    <div key={groupName} className="space-y-2">
+                      {/* Category heading: renaming or removing it here moves
+                          every product under it, which is what the merchant
+                          means by "rename a category". */}
+                      <div className="flex items-center gap-2 group/cat">
+                        {categoryEdit?.from === groupName ? (
+                          <>
+                            <Input autoFocus className="h-8 max-w-[220px]"
+                              value={categoryEdit.to}
+                              onChange={e => setCategoryEdit(c => ({ ...c, to: e.target.value }))}
+                              onKeyDown={e => {
+                                if (e.key === "Enter") saveCategoryRename();
+                                if (e.key === "Escape") setCategoryEdit(null);
+                              }} />
+                            <Button size="sm" onClick={saveCategoryRename} disabled={savingCategory}>
+                              {savingCategory ? <Loader2 size={13} className="animate-spin" /> : "Save"}
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setCategoryEdit(null)}>Cancel</Button>
+                          </>
+                        ) : (
+                          <>
+                            <h4 className="text-sm font-semibold text-gray-700">{groupName}</h4>
+                            <span className="text-xs text-gray-400">{groupProducts.length}</span>
+                            {groupName !== UNGROUPED && (
+                              <div className="flex items-center gap-1 opacity-0 group-hover/cat:opacity-100 focus-within:opacity-100 transition-opacity">
+                                <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-gray-500"
+                                  onClick={() => setCategoryEdit({ from: groupName, to: groupName })}>
+                                  Rename
+                                </Button>
+                                <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-gray-500"
+                                  onClick={() => setCategoryToClear(groupName)}>
+                                  Remove
+                                </Button>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                  {groupProducts.map(product => (
                     <div key={product.id}
                       className="flex items-center gap-3 border rounded-xl px-4 py-3 bg-white hover:border-gray-300 transition-colors">
                       {product.image_url
@@ -793,7 +881,9 @@ export default function ShopTab({ project }) {
                             <span title="Synced from Shopify"><Lock size={11} className="text-gray-300" /></span>
                           )}
                         </p>
-                        <p className="text-xs text-gray-400">{product.category} · {config.currency || "₹"}{product.price}</p>
+                        {/* No category here: the heading above the group
+                            already says it. */}
+                        <p className="text-xs text-gray-400">{config.currency || "₹"}{product.price}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span className={`text-xs px-2 py-0.5 rounded-full border ${
@@ -835,106 +925,11 @@ export default function ShopTab({ project }) {
                       </div>
                     </div>
                   ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            /* Catalog list view */
-            <div className="space-y-4">
-              {/* Create catalog */}
-              <div className="flex justify-end">
-                <Button onClick={() => { setNewCatalogName(""); setShowCatalogDialog(true); }}>
-                  <Plus size={14} /> New category
-                </Button>
-              </div>
-
-              <Dialog open={showCatalogDialog} onOpenChange={setShowCatalogDialog}>
-                <DialogContent className="sm:max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>New category</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-2">
-                    <Input autoFocus placeholder="e.g. Breakfast, Keychains, T-shirts"
-                      value={newCatalogName}
-                      onChange={e => setNewCatalogName(e.target.value)}
-                      onKeyDown={e => e.key === "Enter" && handleCreateCatalog()} />
-                    <p className="text-xs text-gray-500">Group your products under this, e.g. Breakfast or Keychains.</p>
-                  </div>
-                  <DialogFooter>
-                    <Button variant="outline" onClick={() => setShowCatalogDialog(false)}>Cancel</Button>
-                    <Button onClick={handleCreateCatalog} disabled={creatingCatalog || !newCatalogName.trim()}>
-                      {creatingCatalog ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
-                      Create
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-
-              {loadingCatalogs ? (
-                <div className="flex items-center justify-center h-20">
-                  <Loader2 size={18} className="animate-spin text-gray-400" />
-                </div>
-              ) : catalogs.length === 0 ? (
-                <div className="border-2 border-dashed rounded-xl p-12 text-center">
-                  <ShoppingBag size={32} className="mx-auto text-gray-300 mb-2" />
-                  <p className="text-sm text-gray-400">
-                    No categories yet
-                  </p>
-                  <p className="text-xs text-gray-300 mt-1">
-                    Create a category (e.g. Breakfast or Keychains), then add products to it
-                  </p>
-                  <Button className="mt-4" onClick={() => { setNewCatalogName(""); setShowCatalogDialog(true); }}>
-                    <Plus size={14} /> New category
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {catalogs.map(catalog => (
-                    <div key={catalog.id}
-                      className="border rounded-xl p-4 bg-white hover:border-gray-300 cursor-pointer transition-colors"
-                      onClick={() => setSelectedCatalog(catalog)}>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                            <ShoppingBag size={16} className="text-gray-500" />
-                          </div>
-                          <div>
-                            <p className="font-semibold text-gray-900 text-sm flex items-center gap-1.5">
-                              {catalog.name}
-                              {catalog.source === "shopify" && (
-                                <span className="flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
-                                  <Lock size={9} /> Synced
-                                </span>
-                              )}
-                            </p>
-                            {catalog.description && (
-                              <p className="text-xs text-gray-400">{catalog.description}</p>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-                          <span className={`text-xs px-2 py-0.5 rounded-full border ${
-                            catalog.is_active
-                              ? "bg-green-50 text-green-700 border-green-200"
-                              : "bg-gray-50 text-gray-400 border-gray-200"
-                          }`}>
-                            {catalog.is_active ? "Active" : "Inactive"}
-                          </span>
-                          {catalog.source !== "shopify" && (
-                            <Button variant="ghost" size="sm"
-                              onClick={() => { setCatalogToDelete(catalog); setDeleteCatalogOpen(true); }}
-                              className="text-red-400 hover:text-red-600 hover:bg-red-50">
-                              <Trash2 size={13} />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
-          )}
+          </div>
         </>
       )}
 
@@ -1009,13 +1004,13 @@ export default function ShopTab({ project }) {
 
       {/* Delete dialogs */}
       <AppAlertDialog
-        open={deleteCatalogOpen}
-        title="Delete catalog?"
-        description={<>Catalog <strong>{catalogToDelete?.name}</strong> and all its products will be permanently deleted.</>}
-        confirmText="Delete"
+        open={!!categoryToClear}
+        title={`Remove the "${categoryToClear}" category?`}
+        description={<>Its products move to <strong>Other</strong> and stay on sale. Nothing is deleted.</>}
+        confirmText="Remove category"
         cancelText="Cancel"
-        onConfirm={confirmDeleteCatalog}
-        onCancel={() => { setDeleteCatalogOpen(false); setCatalogToDelete(null); }}
+        onConfirm={confirmClearCategory}
+        onCancel={() => setCategoryToClear(null)}
       />
       <AppAlertDialog
         open={deleteProductOpen}

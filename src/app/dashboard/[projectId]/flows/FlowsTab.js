@@ -68,7 +68,7 @@ function FlowNode({ id, data, selected }) {
   const bodyText = typeof content.body === "string" ? content.body : "";
   const preview = bodyText || (
     type === "time_delay" ? `Wait ${content.delay_seconds || 60} ${content.delay_unit || "seconds"}`
-    : type === "message_shop" ? (content.catalog_id ? "Catalog linked" : "No catalog selected")
+    : type === "message_shop" ? `Opens the shop - "${content.button_text || "View Menu"}"`
     : type === "message_booking" ? "Opens booking calendar"
     : type === "message_event" ? (content.event_id ? "Event linked" : "No event selected")
     : type === "form" ? (content.title || `${(content.fields || []).length} field(s)`)
@@ -216,7 +216,6 @@ function starterGraph(starter) {
 // ─────────────────────────────────────────────────────────
 export default function FlowsTab({ projectId, starter = null }) {
   const [flows, setFlows]               = useState([]);
-  const [catalogs, setCatalogs]         = useState([]);
   const [events, setEvents]             = useState([]);
   const [loading, setLoading]           = useState(true);
   const [selectedFlow, setSelectedFlow] = useState(null);
@@ -299,10 +298,6 @@ export default function FlowsTab({ projectId, starter = null }) {
 
   useEffect(() => {
     if (!projectId) return;
-    fetch(`/api/catalogs?project_id=${projectId}`)
-      .then(r => r.ok ? r.json() : [])
-      .then(cats => setCatalogs(cats || []))
-      .catch(() => setCatalogs([]));
     fetch(`/api/events?projectId=${projectId}`)
       .then(r => r.ok ? r.json() : [])
       .then(data => setEvents(data || []))
@@ -1012,7 +1007,6 @@ export default function FlowsTab({ projectId, starter = null }) {
         onOpenChange={(open) => { if (!open) setConfigNodeId(null); }}
         onChange={(nodeId, patch) => configNode?.data.onChange(nodeId, patch)}
         onSetStart={(nodeId, val) => configNode?.data.onSetStart(nodeId, val)}
-        catalogs={catalogs}
         events={events}
         channel={flowChannel}
         variables={variables}

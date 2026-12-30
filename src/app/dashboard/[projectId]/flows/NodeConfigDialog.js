@@ -451,21 +451,12 @@ export default function NodeConfigDialog({ node, onOpenChange, onChange, onSetSt
                 <Input placeholder="View Menu" value={content.button_text || "View Menu"}
                   onChange={e => updateContent("button_text", e.target.value)} />
               </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">Catalog</Label>
-                <Select value={content.catalog_id || ""} onValueChange={v => updateContent("catalog_id", v)}>
-                  <SelectTrigger><SelectValue placeholder="Select a catalog" /></SelectTrigger>
-                  <SelectContent>
-                    {(catalogs || []).map(cat => (
-                      <SelectItem key={cat.id} value={cat.id}>{cat.name}{!cat.is_active ? " (inactive)" : ""}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {!content.catalog_id && <p className="text-xs text-amber-600">Select a catalog to link this node to a menu.</p>}
-              </div>
+              <p className="text-xs text-muted-foreground">
+                Opens your whole shop. Customers filter it by category themselves.
+              </p>
               {web ? (
                 <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5">
-                  On the website, visitors can browse this catalog; placing and paying for an order happens on WhatsApp. The next node runs straight away.
+                  On the website, visitors can browse your products; placing and paying for an order happens on WhatsApp. The next node runs straight away.
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">Connect a node after this one - it runs once payment is confirmed.</p>
